@@ -1,0 +1,38 @@
+name: Security and build
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm run security:scan
+      - run: npm run security:repository
+      - run: npm audit --audit-level=low
+      - run: npm run test:unit
+      - run: npm run build
+      - run: npm run security:scan
+      - name: Local production security checks
+        run: npm run test:security
+      - name: Existing interaction checks
+        env:
+          SMOKE_DPR: '0.5'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome)"
+          npm run dev > /tmp/memoir-vite.log 2>&1 &
+          VITE_PID=$!
+          trap 'kill "$VITE_PID"' EXIT
+          node -e "let n=0;const t=setInterval(async()=>{try{if((await fetch('http://127.0.0.1:5173/')).ok){clearInterval(t);process.exit(0)}}catch{}if(++n>60)process.exit(1)},500)"
+          npm run test:e2e

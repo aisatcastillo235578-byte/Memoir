@@ -1,0 +1,68 @@
+const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
+﻿import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {chromium} from 'playwright-core';
+import {journeys} from '../../src/data/chapters.js';
+assert.deepEqual(journeys.map(chapter=>chapter.id),['year-1','year-2','year-3','year-4','ojt','about']);
+fs.mkdirSync('artifacts/live-monitor',{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ const page=await browser.newPage({viewport:{width:1100,height:760},deviceScaleFactor:.65,reducedMotion:'reduce'}),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
+ const frame=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ const settled=(state,id)=>page.waitForFunction(({state,id})=>{const el=document.querySelector('.folder-navigation');return el?.dataset.navigationState===state&&(!id||el.dataset.destination===id);},{state,id},{timeout:45000});
+ const selected=()=>page.locator('nav[aria-label="Main navigation"] button.selected').textContent();
+ await page.goto(baseUrl);
+ await page.waitForFunction(()=>document.querySelector('.get-started')&&!document.querySelector('.get-started').disabled,undefined,{timeout:60000});
+ await page.getByRole('button',{name:'Get Started'}).click();for(let i=0;i<9;i++)await page.getByRole('button',{name:'Please scroll',exact:true}).click();
+ await page.locator('.room-landing').waitFor();await frame();
+ await page.evaluate(()=>{window.originalBody=document.querySelector('.reader .article-body');window.originalArchive=document.querySelector('.archive-canvas');});
+ assert.equal(await page.locator('.folder-hero').count(),1);
+ // The Home archive stays on the physical monitor, with keyboard controls usable outside.
+ await page.getByRole('button',{name:'Open 1ST YEAR folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('FOLDER_PREVIEW');
+ await page.getByRole('button',{name:'View Folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('PAGE_ACTIVE','year-1');await frame();
+ assert.equal(await selected(),'1st Year');
+ assert.match(await page.locator('.journey-progress-track').getAttribute('aria-valuetext'),/1st Year, 1 of 6/);
+ assert.equal(await page.locator('.monitor-projection .journey-progress').count(),0);
+ const paper=page.locator('.journey-page'),bounds=await paper.boundingBox(),nav=await page.locator('.topbar').boundingBox();
+ assert.equal(bounds.x,0);assert.equal(bounds.width,1100);assert(bounds.y>=nav.y+nav.height&&bounds.y<=nav.y+nav.height+16);
+ assert(await page.locator('.reader').evaluate(el=>el.inert),'Background monitor controls must leave the keyboard order');
+ await page.evaluate(()=>window.originalPage=document.querySelector('.journey-page'));
+ const camera=await page.locator('.world > canvas').getAttribute('data-camera-position');
+ await page.mouse.move(bounds.width*.7,bounds.y+100);await page.mouse.wheel(0,180);
+ await page.waitForFunction(()=>document.querySelector('.journey-page').scrollTop>0);const scroll=await paper.evaluate(el=>el.scrollTop),color=await paper.evaluate(el=>getComputedStyle(el).backgroundColor);
+ assert.equal(await page.locator('.world > canvas').getAttribute('data-camera-position'),camera,'Page scrolling must not move the camera');
+ await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();await frame();
+ await page.waitForFunction(()=>document.querySelector('.world > canvas').dataset.daylight==='1.000');
+ assert.equal(await paper.evaluate(el=>getComputedStyle(el).backgroundColor),color,'Editorial paper stays cream in both themes');
+ assert.equal(await paper.evaluate(el=>el.scrollTop),scroll);assert(await page.evaluate(()=>originalPage===document.querySelector('.journey-page')));
+ await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();await frame();
+ await page.screenshot({path:'artifacts/live-monitor/chapter-page.png'});
+ await paper.getByRole('button',{name:'Zoom Out',exact:true}).click();await settled('IDLE','home');await frame();
+ assert.equal(await selected(),'Home');assert(await page.evaluate(()=>originalBody===document.querySelector('.reader .article-body')&&originalArchive===document.querySelector('.archive-canvas')));
+ await page.getByRole('button',{name:'Room',exact:true}).click();await page.locator('.room-landing').waitFor();await frame();
+ const outside=await page.locator('.reader').boundingBox();await page.getByRole('button',{name:'Full view',exact:true}).click();await frame();
+ // Validate the actual full-view endpoint, independent of the room's aspect ratio.
+ await page.waitForFunction(width=>document.querySelector('.reader').getBoundingClientRect().width>Math.max(width+1,innerWidth*.9),outside.width);
+ assert(await page.locator('.topbar').evaluate(el=>el.inert&&getComputedStyle(el).opacity==='0'));
+ await page.keyboard.press('Escape');await frame();const normal=(await page.locator('.reader').boundingBox()).width;
+ await page.emulateMedia({reducedMotion:'no-preference'});await frame();await page.getByRole('button',{name:'Full view',exact:true}).click();
+ // Wait for React to commit the zoom intent before sending its interruption.
+ await page.locator('.reader-expanded').waitFor();await frame();await page.keyboard.press('Escape');
+ await page.waitForFunction(width=>!document.querySelector('.reader-expanded')&&Math.abs(document.querySelector('.reader').getBoundingClientRect().width-width)<3,normal,{timeout:30000});
+ await page.emulateMedia({reducedMotion:'reduce'});await frame();
+ // The existing compact navbar hides Reading mode below its desktop breakpoint.
+ await page.setViewportSize({width:1440,height:900});await frame();
+ await page.getByRole('button',{name:'Reading mode',exact:true}).click();await page.locator('.reading-mode .reader-full').waitFor();
+ assert(await page.evaluate(()=>originalBody===document.querySelector('.reader .article-body')));
+ await page.getByRole('button',{name:'3D view',exact:true}).click();await frame();assert.equal(await page.locator('.monitor-projection .reader').count(),1);
+ await page.getByRole('button',{name:'Reading mode',exact:true}).click();await page.setViewportSize({width:390,height:844});await frame();
+ await page.getByRole('button',{name:'Open ABOUT ME folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('FOLDER_PREVIEW');
+ await page.getByRole('button',{name:'View Folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('PAGE_ACTIVE','about');await frame();
+ const mobile=await paper.boundingBox();assert.equal(mobile.x,0);assert.equal(mobile.width,390);assert(await paper.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ await page.screenshot({path:'artifacts/live-monitor/mobile-page.png'});
+ await page.goBack();await settled('IDLE','home');assert.equal(await selected(),'Home');
+ await page.goForward();await settled('PAGE_ACTIVE','about');await page.reload();await settled('PAGE_ACTIVE','about');
+ assert.equal(await selected(),'About');assert.equal(await page.locator('.journey-page h1').textContent(),'About');
+ assert.deepEqual(errors,[]);console.log('PASS: outside Home keyboard controls, persistent monitor DOM, full-page bounds/scroll/themes, Full view/Escape interruption, Reading mode, mobile, history and reload');
+}catch(error){const page=browser.contexts()[0]?.pages()[0];if(page){console.error('MONITOR DEBUG',await page.evaluate(()=>({app:document.querySelector('.app')?.className,reader:document.querySelector('.reader')?.className,width:document.querySelector('.reader')?.getBoundingClientRect().width,focus:document.activeElement?.outerHTML,scene:document.querySelector('.world > canvas')?.dataset})));await page.screenshot({path:'artifacts/live-monitor/failure.png'});}throw error;}finally{await browser.close();}

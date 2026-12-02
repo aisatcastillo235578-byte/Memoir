@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {safeUrl} from '../../src/utils/safe-url.js';
+import {scanText,sensitivePath} from '../../scripts/security/scan-secrets.mjs';
+import {contentSecurityPolicy,metaPolicy,productionHeaders} from '../../config/security-headers.js';
+for(const url of ['javascript:alert(1)','JaVaScRiPt:alert(1)','data:text/html,bad','file:///private','//evil.invalid','\\evil.invalid','https://'+'user:password'+'@example.com','https://example.com/\nfile',''])assert.equal(safeUrl(url),undefined,url);
+for(const url of ['/assets/images/project.webp','./photo.png','https://example.com/project','http://localhost:3000/project'])assert.equal(safeUrl(url),url);
+assert.equal(safeUrl('http://example.com/image.png',{image:true}),undefined);
+assert.equal(safeUrl('https://example.com/image.png',{image:true}),'https://example.com/image.png');
+const fake='gh'+'p_'+'A'.repeat(36),result=scanText('line one\n'+fake,'fixture');
+assert.deepEqual(result,[{file:'fixture',rule:'github-token',line:2}]);assert(!JSON.stringify(result).includes(fake));
+assert(scanText('-----BEGIN '+'PRIVATE KEY-----','fixture').length);
+for(const file of ['.env','.env.production','private/key.pem','data.sql','.npmrc'])assert(sensitivePath(file));
+assert(!sensitivePath('.env.example'));assert(!sensitivePath('src/App.jsx'));
+assert(contentSecurityPolicy.includes("script-src 'self'"));assert(!contentSecurityPolicy.includes('unsafe-eval'));
+assert(contentSecurityPolicy.includes("frame-ancestors 'none'"));assert(!metaPolicy.includes('frame-ancestors'));
+assert.equal(productionHeaders['X-Frame-Options'],'DENY');assert(productionHeaders['Strict-Transport-Security']);
+console.log('PASS: executable/credential URLs rejected, safe links retained, redacted secret detection and production security policy');

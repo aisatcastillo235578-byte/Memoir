@@ -1,0 +1,44 @@
+.world canvas { position: relative; z-index: 1; }
+.monitor-projection { z-index: 0; }
+.monitor-surface { pointer-events: auto; }
+.monitor-surface:not(.monitor-fallback) .reader {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important;
+  transform: none !important; opacity: 1;
+  box-shadow: none; border-radius: 3px;
+}
+.monitor-surface .article-body {
+  flex: 1; min-height: 0; overscroll-behavior: contain; touch-action: pan-y;
+}
+.monitor-fallback {
+  position: static !important; transform: none !important;
+  width: auto !important; height: auto !important;
+}
+.monitor-fallback .reader { opacity: 1; }
+/* Full view previously covered these bars. Keep the physical screen's
+   controls unobstructed on shorter laptop viewports too. */
+.monitor-fullscreen .topbar, .monitor-fullscreen .chapter-rail, .monitor-fullscreen .journey-progress {
+  opacity: 0; pointer-events: none;
+}
+.room-landing .journey-progress { display: none; }
+.journey-progress {
+  position: absolute; z-index: 9; left: 14px; bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(166px, calc(100vw - 28px)); padding: 7px 10px 8px;
+  color: #edf3ff; background: rgb(17 27 44 / 88%);
+  border: 1px solid rgb(180 197 243 / 20%); border-radius: 11px;
+  box-shadow: 0 6px 20px rgb(10 16 31 / 30%); backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.journey-progress-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.journey-progress-meta strong { overflow: hidden; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+.journey-progress-meta span { color: #b6c8e8; font-size: 9px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.journey-progress-track { height: 3px; margin-top: 6px; overflow: hidden; border-radius: 3px; background: rgb(177 195 226 / 22%); }
+.journey-progress-track span { display: block; height: 100%; border-radius: inherit; background: #88aaff; transition: width 280ms ease; }
+@media (max-width: 760px) {
+  .journey-progress { left: 10px; bottom: max(10px, env(safe-area-inset-bottom)); width: min(150px, calc(100vw - 20px)); }
+}
+
+.reader-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.reader-toolbar .reader-back { justify-self: start; }
+.reader-toolbar .reader-brand { justify-self: center; }
+.reader-actions { justify-self: end; }

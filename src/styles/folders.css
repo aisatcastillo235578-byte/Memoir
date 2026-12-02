@@ -1,0 +1,39 @@
+.reader.home-reader{background:#E27657!important;color:#25314B!important}
+.home-reader .reading-progress{display:none}
+.home-reader .reader-toolbar{background:#E27657!important;color:#25314B!important;border-bottom:1px solid #25314b25!important;box-shadow:none!important;backdrop-filter:none!important}
+.home-reader .reader-toolbar button,.home-reader .reader-brand{color:#25314B!important}
+.home-reader .article-body.home-archive{padding:0!important;max-width:none!important;width:100%;overflow:hidden!important;display:flex}
+.monitor-fallback .home-reader{width:calc(100vw - 40px)!important;max-width:none;left:20px!important;transform:none!important}
+.folder-hero{isolation:isolate;position:relative;width:100%;height:100%;min-height:0;overflow:hidden;background:#E27657;color:#25314B;font-family:Manrope,sans-serif;container-type:size;touch-action:pan-y}
+.archive-stage{position:absolute;inset:0;z-index:2}
+.world .archive-stage canvas,.archive-stage canvas.archive-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:pan-y}
+.archive-projection{position:absolute!important;inset:0;pointer-events:none;z-index:1}
+.archive-heading{position:absolute;left:5%;top:18%;z-index:3;pointer-events:none}
+.archive-kicker{font-size:clamp(7px,1cqw,13px);letter-spacing:.15em;font-weight:700}
+.archive-heading h1{font-family:'Archivo Black',sans-serif!important;font-size:clamp(18px,3.1cqw,46px)!important;line-height:1.04!important;letter-spacing:-.045em!important;margin:10px 0!important;color:#25314B!important;font-weight:400}
+.archive-heading p{font-size:clamp(8px,1cqw,14px);margin:0;color:#25314B!important}
+.archive-word{position:absolute;left:50%;bottom:-3%;transform:translateX(-50%);z-index:0;font-family:'Archivo Black',sans-serif;font-size:19.2cqw;line-height:1;letter-spacing:-.075em;color:#F6EDE1;white-space:nowrap;pointer-events:none}
+.archive-caption{position:absolute;bottom:2%;left:5%;right:5%;display:flex;justify-content:space-between;font-size:clamp(6px,.72cqw,11px);letter-spacing:.12em;font-weight:700;z-index:3;pointer-events:none}
+.archive-keyboard{position:absolute;inset:0;pointer-events:none;z-index:5}
+.archive-keyboard button{position:absolute;left:-10000px;background:#FCF6E7;color:#25314B;border-radius:40px;padding:12px 18px;font:700 13px Manrope,sans-serif;pointer-events:auto}
+.archive-keyboard button:focus-visible{left:50%;top:24%;transform:translateX(-50%);outline:3px solid #25314B;outline-offset:4px}
+.archive-return{position:absolute;right:4%;top:5%;z-index:5;background:transparent!important;border:1px solid #25314b70!important;box-shadow:none!important;color:#25314B!important;border-radius:40px;padding:10px 15px;font:700 clamp(9px,1cqw,13px) Manrope,sans-serif;display:flex;gap:12px;align-items:center;min-height:36px}
+.archive-return:hover{background:#FCF6E7!important;transform:translateY(-2px)}
+.archive-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.folder-hero[data-selected]:not([data-selected=""]) .archive-heading{opacity:0;pointer-events:none}
+.folder-paper{box-sizing:border-box;background:#FCF6E7;color:#25314B;pointer-events:auto;backface-visibility:hidden;visibility:hidden;border-radius:2px;overflow:hidden;font-family:Manrope,sans-serif;text-align:left}
+.folder-copy{display:flex;flex-direction:column;width:100%;height:100%;box-sizing:border-box;padding:15px 18px 12px;background:#FCF6E7;color:#25314B}
+.folder-eyebrow{font-size:7px;letter-spacing:1px;font-weight:700;line-height:1.5}
+.folder-copy h2{font:400 24px/.98 'Archivo Black',sans-serif!important;letter-spacing:-1px!important;color:#25314B!important;margin:9px 0!important;max-width:240px}
+.folder-copy h2 em{font:italic 1.18em/.85 'Instrument Serif',serif;color:#F0653F;letter-spacing:-.5px}
+.folder-copy p{font:400 11px/1.35 Manrope,sans-serif!important;color:#25314B!important;margin:0!important;max-width:244px}
+.folder-buttons{display:flex;gap:7px;margin-top:auto;padding-top:8px;flex-shrink:0}
+.folder-buttons button{display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid #25314B!important;background:#25314B!important;color:#FCF6E7!important;border-radius:50px!important;padding:8px 11px!important;font:700 9px/1 Manrope,sans-serif!important;min-height:36px;box-shadow:none!important;white-space:nowrap;transition:transform .18s,background .18s}
+.folder-buttons button+button{background:transparent!important;color:#25314B!important}
+.folder-buttons button:hover{transform:translateY(-2px);background:#394765!important}
+.folder-buttons button+button:hover{background:#ede1c6!important}
+.folder-buttons button:focus-visible,.archive-return:focus-visible{outline:2px solid #F0653F;outline-offset:3px}
+.folder-paper-fallback{position:absolute;left:50%;top:30%;transform:translateX(-50%);height:auto;min-height:180px;max-width:650px;z-index:3}
+.folder-paper-fallback .folder-copy{min-height:180px}
+@container (max-aspect-ratio:1.05){.archive-heading{top:4%;left:6%}.archive-heading h1{font-size:7cqw!important}.archive-kicker{font-size:1.8cqw}.archive-heading p{font-size:2.5cqw}.archive-word{bottom:2%;font-size:19.2cqw}.archive-return{top:4%;font-size:2.6cqw;min-height:40px}}
+@media(prefers-reduced-motion:reduce){.folder-hero *{transition:none!important}}

@@ -1,0 +1,139 @@
+/* Frosted overlays share one material; the 3D world remains the backdrop. */
+:root {
+  --glass-dark: linear-gradient(135deg, rgb(39 55 78 / 66%), rgb(15 26 45 / 76%));
+  --glass-light: linear-gradient(135deg, rgb(255 255 255 / 90%), rgb(226 235 245 / 88%));
+  --glass-edge: rgb(232 242 255 / 28%);
+  --glass-shadow: 0 16px 48px rgb(5 12 26 / 24%), inset 0 1px 0 rgb(255 255 255 / 17%);
+  --glass-blur: blur(22px) saturate(135%);
+}
+
+.topbar, .chapter-rail, .figma-welcome .welcome-glass,
+.primary.scroll-prompt, .monitor-open, .get-started {
+  background: var(--glass-dark);
+  color: #f4f7fc;
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.welcome-screen {
+  background: radial-gradient(ellipse at center, rgb(9 18 36 / 12%), rgb(8 15 31 / 49%));
+  animation: none;
+}
+.figma-welcome .welcome-glass {
+  background: linear-gradient(135deg, rgb(91 116 148 / 27%), rgb(17 32 54 / 59%));
+  border-color: rgb(226 239 255 / 38%);
+  box-shadow: 0 24px 80px rgb(3 9 23 / 30%), inset 0 1px 0 rgb(255 255 255 / 25%);
+  -webkit-backdrop-filter: blur(20px) saturate(120%);
+  backdrop-filter: blur(20px) saturate(120%);
+  animation: glass-arrive .6s ease both;
+}
+.figma-welcome .figma-welcome-title em { color: #c6d9ff; }
+@keyframes glass-arrive {
+  from { transform: translateY(18px); }
+  to { transform: translateY(10px); }
+}
+.welcome-ready, .welcome-loading { color: #e0e9f6; }
+.get-started {
+  background: linear-gradient(135deg, rgb(238 246 255 / 30%), rgb(164 194 237 / 15%));
+}
+
+.brand-mark, .journey-brand .brand-accent { color: #bbd3ff; }
+.nav button, .rail-label, .chapter-rail button span { color: #d6e1f2; }
+.nav button.selected, .chapter-rail button.current {
+  background: rgb(139 176 243 / 24%);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(199 220 255 / 29%), 0 3px 12px rgb(6 17 37 / 12%);
+}
+.rail-label { border-color: rgb(222 235 255 / 20%); }
+.icon-button, .menu-button, .outline-button {
+  color: #eef4ff;
+  background: rgb(220 235 255 / 9%);
+  border: 1px solid rgb(220 235 255 / 17%);
+}
+.nav button:hover:not(:disabled), .chapter-rail button:hover,
+.icon-button:hover, .menu-button:hover, .outline-button:hover {
+  background: rgb(210 230 255 / 17%);
+  color: #fff;
+}
+.get-started:hover:not(:disabled), .primary.scroll-prompt:hover, .monitor-open:hover {
+  background: linear-gradient(135deg, rgb(153 184 226 / 44%), rgb(35 57 89 / 80%));
+  border-color: rgb(238 247 255 / 54%);
+  color: #fff;
+}
+.get-started, .primary.scroll-prompt, .monitor-open,
+.nav button, .chapter-rail button, .icon-button, .outline-button {
+  transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.get-started:active, .primary.scroll-prompt:active { box-shadow: inset 0 2px 12px rgb(4 12 25 / 25%); }
+
+/* A denser light frost keeps long stories readable over the room. */
+.reader, .search-modal {
+  background: var(--glass-light);
+  border: 1px solid rgb(255 255 255 / 64%);
+  box-shadow: 0 20px 64px rgb(7 15 30 / 28%), inset 0 1px 0 rgb(255 255 255 / 80%);
+  -webkit-backdrop-filter: blur(28px) saturate(110%);
+  backdrop-filter: blur(28px) saturate(110%);
+}
+.reader { border-radius: 10px; }
+.reader-toolbar {
+  background: rgb(255 255 255 / 35%);
+  border-bottom-color: rgb(79 102 137 / 16%);
+}
+.reader-toolbar button:hover, .reader-actions button:hover {
+  background: rgb(62 104 168 / 10%);
+}
+.reading-progress { background: rgb(72 101 145 / 12%); }
+.article-body { scrollbar-color: #a8b8cf transparent; }
+.story { border-top-color: rgb(77 106 148 / 18%); }
+.lead, .story p { color: #42516b; }
+.section-index, .draft-note { color: #66758c; }
+.chapter-grid button, .article-next button, .search-results button {
+  background: rgb(255 255 255 / 42%);
+  border: 1px solid rgb(255 255 255 / 70%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 40%);
+}
+.chapter-grid button:hover, .article-next button:hover, .search-results button:hover {
+  background: rgb(255 255 255 / 72%);
+  border-color: rgb(76 116 181 / 26%);
+}
+.modal-backdrop {
+  background: rgb(8 16 31 / 38%);
+  -webkit-backdrop-filter: blur(9px);
+  backdrop-filter: blur(9px);
+}
+.search-modal input {
+  background: rgb(255 255 255 / 58%);
+  border-color: rgb(81 109 151 / 23%);
+}
+.search-modal .icon-button {
+  color: var(--ink);
+  background: rgb(49 83 134 / 8%);
+  border-color: rgb(81 109 151 / 16%);
+}
+.search-results button span { color: #596a83; }
+
+@media (max-width: 760px) {
+  .nav.mobile-open {
+    background: rgb(19 33 54 / 95%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-shadow);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .topbar, .chapter-rail, .figma-welcome .welcome-glass,
+  .primary.scroll-prompt, .monitor-open, .get-started { background: #24354d; }
+  .reader, .search-modal { background: #f0f4fa; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .topbar, .chapter-rail, .figma-welcome .welcome-glass,
+  .primary.scroll-prompt, .monitor-open, .get-started { background: #24354d; backdrop-filter: none; }
+  .reader, .search-modal { background: #f0f4fa; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .get-started, .primary.scroll-prompt, .monitor-open,
+  .nav button, .chapter-rail button, .icon-button, .outline-button { transition: none; }
+}

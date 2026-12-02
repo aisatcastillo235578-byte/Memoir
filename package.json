@@ -1,0 +1,41 @@
+{
+  "name": "beyond-the-code",
+  "version": "1.0.0",
+  "description": "MEMOIR â€” an interactive college journey archive built with React, Three.js, and GSAP.",
+  "main": "src/main.jsx",
+  "scripts": {
+    "test": "node tests/e2e/smoke.test.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:unit": "node tests/run.mjs unit",
+    "test:archive": "node tests/run.mjs archive",
+    "test:camera": "node tests/run.mjs camera",
+    "test:e2e": "node tests/run.mjs e2e",
+    "test:all": "node tests/run.mjs all",
+    "security:scan": "node scripts/security/scan-secrets.mjs",
+    "security:hooks": "node scripts/security/install-hooks.mjs",
+    "test:security": "node tests/e2e/security.test.mjs",
+    "security:repository": "node scripts/security/repository-audit.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/archivo-black": "^5.3.0",
+    "@fontsource/inria-serif": "^5.3.0",
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/italianno": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.1",
+    "vite": "^6.4.6"
+  },
+  "private": true
+}

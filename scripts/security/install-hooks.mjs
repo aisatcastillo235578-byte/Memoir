@@ -1,0 +1,10 @@
+import {spawnSync} from 'node:child_process';
+import {realpathSync,chmodSync} from 'node:fs';
+import path from 'node:path';
+import {root} from './scan-secrets.mjs';
+const repo=spawnSync('git',['rev-parse','--show-toplevel'],{cwd:root,encoding:'utf8'});
+if(repo.status!==0||realpathSync(repo.stdout.trim())!==realpathSync(root))throw new Error('Initialize this project repository first; no parent/global Git settings were changed.');
+if(process.platform!=='win32')chmodSync(path.join(root,'.githooks/pre-commit'),0o755);
+const result=spawnSync('git',['config','--local','core.hooksPath','.githooks'],{cwd:root,stdio:'inherit'});
+if(result.status!==0)process.exit(result.status||1);
+console.log('Local staged-secret hook installed. Hooks can be bypassed; keep CI and GitHub push protection enabled.');

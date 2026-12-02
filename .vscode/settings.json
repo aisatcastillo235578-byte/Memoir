@@ -1,0 +1,17 @@
+{
+  "files.exclude": {
+    "node_modules": true,
+    "dist": true,
+    "artifacts": true,
+    ".taste-skill": true,
+    "graphify-out/cache": true,
+    "graphify-out/20*": true
+  },
+  "search.exclude": {
+    "node_modules": true,
+    "dist": true,
+    "artifacts": true,
+    ".taste-skill": true,
+    "graphify-out": true
+  }
+}

@@ -1,0 +1,6 @@
+.brand .memoir-mark{width:38px;height:29px;flex-shrink:0}
+.brand .journey-brand{font-family:'Inria Serif',Georgia,serif;font-weight:700;letter-spacing:.08em}
+.reader-brand{align-items:center;gap:10px}
+.reader-brand .memoir-mark{width:27px;height:22px;vertical-align:middle;margin-right:8px}
+@media(max-width:760px){.brand .memoir-mark{width:30px;height:24px}}
+@media(max-width:360px){.brand .memoir-mark{width:25px;height:20px}}
