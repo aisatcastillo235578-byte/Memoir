@@ -42,3 +42,8 @@
 .reader-toolbar .reader-back { justify-self: start; }
 .reader-toolbar .reader-brand { justify-self: center; }
 .reader-actions { justify-self: end; }
+
+/* Lift the global navigation clear of the orange monitor toolbar on laptops. */
+@media (min-width: 761px) {
+  .topbar { top: max(6px, env(safe-area-inset-top)); }
+}
