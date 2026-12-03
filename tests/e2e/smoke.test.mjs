@@ -108,9 +108,22 @@ try{
  await page.locator('nav').getByRole('button',{name:'1st Year',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation').dataset.destination==='year-1',undefined,{timeout:45000});
  if(await page.locator('.journey-page').evaluate(el=>el.scrollWidth>el.clientWidth))throw Error('Mobile editorial page overflows horizontally');await screenshot(page,{path:'artifacts/smoke/website-mobile-preview.png'});
+ // Both canvases are opacity-zero under the completed editorial page.
+ await page.waitForFunction(()=>[...document.querySelectorAll('.world > canvas,.archive-canvas')].every(c=>c.dataset.renderState==='hidden'));
+ const hiddenFrames=await page.locator('.world > canvas,.archive-canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.renderedFrames));
  await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('canvas').dataset.daylight==='1.000',undefined,{timeout:30000});
  await screenshot(page,{path:'artifacts/smoke/website-mobile-day.png'});
+ // Repeated full mobile theme changes must not submit invisible WebGL draws.
+ await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.world > canvas').dataset.daylight==='0.000');
+ await screenshot(page,{path:'artifacts/smoke/website-mobile-night-repeat.png'});
+ await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.world > canvas').dataset.daylight==='1.000');
+ await screenshot(page,{path:'artifacts/smoke/website-mobile-day-repeat.png'});
+ const afterThemes=await page.locator('.world > canvas,.archive-canvas').evaluateAll(nodes=>nodes.map(c=>c.dataset.renderedFrames));
+ if(JSON.stringify(afterThemes)!==JSON.stringify(hiddenFrames))throw Error('Invisible WebGL surfaces rendered during mobile theme changes');
+ console.log('Hidden canvas submission counts:',JSON.stringify({before:hiddenFrames,after:afterThemes}));
  await page.reload();
  // Reloading creates fresh software-WebGL contexts for both scenes.
  await page.waitForFunction(()=>document.querySelector('.world > canvas')?.dataset.daylight==='1.000',undefined,{timeout:120000});

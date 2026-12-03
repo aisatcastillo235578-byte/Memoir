@@ -21,6 +21,7 @@ try{
  // The Home archive stays on the physical monitor, with keyboard controls usable outside.
  await page.getByRole('button',{name:'Open 1ST YEAR folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('FOLDER_PREVIEW');
  await page.getByRole('button',{name:'View Folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('PAGE_ACTIVE','year-1');await frame();
+ const hiddenFrames=await page.locator('.world > canvas,.archive-canvas').evaluateAll(nodes=>nodes.map(c=>+c.dataset.renderedFrames));
  assert.equal(await selected(),'1st Year');
  assert.match(await page.locator('.journey-progress-track').getAttribute('aria-valuetext'),/1st Year, 1 of 6/);
  assert.equal(await page.locator('.monitor-projection .journey-progress').count(),0);
@@ -39,6 +40,10 @@ try{
  await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();await frame();
  await screenshot(page,{path:'artifacts/live-monitor/chapter-page.png'});
  await paper.getByRole('button',{name:'Zoom Out',exact:true}).click();await settled('IDLE','home');await frame();
+ await page.waitForFunction(previous=>{
+  const world=document.querySelector('.world > canvas'),archive=document.querySelector('.archive-canvas');
+  return world.dataset.renderState==='visible'&&+world.dataset.renderedFrames>previous[0]&&world.dataset.renderedDaylight==='0.000'&&+archive.dataset.renderedFrames>previous[1];
+ },hiddenFrames);
  assert.equal(await selected(),'Home');assert(await page.evaluate(()=>originalBody===document.querySelector('.reader .article-body')&&originalArchive===document.querySelector('.archive-canvas')));
  await page.getByRole('button',{name:'Room',exact:true}).click();await page.locator('.room-landing').waitFor();await frame();
  const outside=await page.locator('.reader').boundingBox();await page.getByRole('button',{name:'Full view',exact:true}).click();await frame();

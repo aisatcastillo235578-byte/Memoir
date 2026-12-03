@@ -20,26 +20,12 @@ export function renderScale(fallback=.5){
 }
 
 export async function preparePage(page){
- // CSS animation disabling does not stop Three.js/GSAP RAF loops. Gate only
- // the screenshot interval, after paint, without touching production code,
- // timers, scene state, WebGL settings, or the interaction observation windows.
+ // Observe context failures without replacing browser scheduling primitives.
  await page.addInitScript(()=>{
-  const raf=window.requestAnimationFrame.bind(window),cancel=window.cancelAnimationFrame.bind(window);
-  let paused=false,next=0;
-  const pending=new Map();
-  const schedule=(id,task)=>{task.native=raf(time=>{
-   if(!pending.has(id)||paused)return;
-   pending.delete(id);task.callback(time);
-  });};
-  window.requestAnimationFrame=callback=>{
-   const id=++next,task={callback,native:0};pending.set(id,task);
-   if(!paused)schedule(id,task);return id;
-  };
-  window.cancelAnimationFrame=id=>{const task=pending.get(id);if(task){cancel(task.native);pending.delete(id);}};
-  window.__e2eCapture={
-   pause(){paused=true;for(const task of pending.values())cancel(task.native);},
-   resume(){if(!paused)return;paused=false;for(const [id,task] of pending)schedule(id,task);},
-  };
+  window.__e2eWebglEvents=[];
+  for(const type of ['webglcontextlost','webglcontextrestored'])document.addEventListener(type,event=>{
+   window.__e2eWebglEvents.push({type,at:performance.now(),canvas:event.target.className});
+  },true);
  });
  return page;
 }
@@ -69,19 +55,15 @@ export async function stableReader(page){
 
 export async function screenshot(page,options,{paintFrames=true}={}){
  const started=Date.now();
- let failure,phase='fonts',paused=false;
+ let failure,captureStarted,phase='fonts';
  try{
   // Keep font failures observable: never bypass document.fonts.ready or silently
   // capture fallback glyphs. Mid-animation callers can retain their exact pose.
   await page.waitForFunction(()=>document.fonts.status==='loaded',undefined,{timeout:options.timeout??30000});
   phase='paint';if(paintFrames)await paint(page);
-  await page.evaluate(()=>{
-   if(!window.__e2eCapture)throw Error('Screenshot page was not prepared');
-   window.__e2eCapture.pause();
-  });
-  paused=true;phase='capture';
-  // Allow software raster/compositor work to drain with no new RAF submissions.
-  // Keep the normal 30-second capture limit; readiness is handled separately.
+  // Keep Chromium's frame pump alive. Readiness is bounded separately; do not
+  // freeze RAF while the compositor is waiting for a new surface frame.
+  phase='capture';captureStarted=Date.now();
   return await page.screenshot({...options,timeout:options.timeout??30000});
  }catch(error){
   failure=error;
@@ -90,6 +72,13 @@ export async function screenshot(page,options,{paintFrames=true}={}){
    const state=await Promise.race([
     page.evaluate(()=>({
      fonts:document.fonts.status,
+     webglEvents:window.__e2eWebglEvents,
+     canvases:[...document.querySelectorAll('canvas')].map(canvas=>({
+      className:canvas.className,width:canvas.width,height:canvas.height,
+      visible:canvas.checkVisibility?.({opacityProperty:true,visibilityProperty:true}),
+      bounds:canvas.getBoundingClientRect().toJSON(),
+      state:{...canvas.dataset},
+     })),
      fontFaces:[...document.fonts].filter(font=>font.status==='loading'||font.status==='error')
       .map(font=>({family:font.family,status:font.status})),
      app:document.querySelector('.app')?.className,
@@ -99,16 +88,18 @@ export async function screenshot(page,options,{paintFrames=true}={}){
     new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('Diagnostic deadline exceeded')),5000);}),
    ]);
    fs.mkdirSync('artifacts',{recursive:true});
-   fs.writeFileSync(`artifacts/capture-failure-${process.pid}.json`,JSON.stringify({path:options.path,phase,...state},null,2));
+   const label=(options.path||'buffer').split(/[\\/]/).pop().replace(/[^a-z0-9._-]/gi,'_');
+   fs.writeFileSync(`artifacts/capture-failure-${process.pid}-${label}.json`,JSON.stringify({path:options.path,phase,...state},null,2));
   }catch(diagnosticError){console.error('Capture diagnostic unavailable:',diagnosticError.message);}
   finally{clearTimeout(timer);}
   throw error;
  }finally{
-  try{if(paused)await page.evaluate(()=>window.__e2eCapture?.resume());}
-  catch(error){if(!failure)throw error;console.error('Could not resume a failed capture:',error.message);}
-  const result={path:options.path || '(buffer)',elapsedMs:Date.now()-started,status:failure?'failed':'passed',phase};
-  fs.mkdirSync('artifacts',{recursive:true});
-  fs.appendFileSync('artifacts/e2e-captures.jsonl',JSON.stringify(result)+'\n');
+  const result={path:options.path || '(buffer)',elapsedMs:Date.now()-started,status:failure?'failed':'passed',phase,
+   readinessMs:captureStarted?captureStarted-started:null,captureMs:captureStarted?Date.now()-captureStarted:null};
+  try{
+   fs.mkdirSync('artifacts',{recursive:true});
+   fs.appendFileSync('artifacts/e2e-captures.jsonl',JSON.stringify(result)+'\n');
+  }catch(error){if(!failure)throw error;console.error('Capture timing log unavailable:',error.message);}
   console.log(`Screenshot ${result.path}: ${result.elapsedMs}ms (${result.status})`);
  }
 }

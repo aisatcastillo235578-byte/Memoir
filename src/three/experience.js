@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import {connectEntrance,entryPosition} from './entrance.js';
 import {prepareStudentAnimations} from './student.js';
 import {createSceneTheme} from './scene-theme.js';
+import {isRenderVisible} from './render-visibility.js';
 import {createMonitorSurface} from './monitor-surface.js';
 import {drawMemoirMark} from '../assets/branding/memoir-mark.js';
 
@@ -345,6 +346,8 @@ export function createExperience(host,callbacks){
     renderer.domElement.dataset.sceneTheme=themeMode;sceneTheme.set(themeMode,true);
     ready=true;callbacks.progress(100);resize();replay();callbacks.ready();
   }).catch(err=>{if(!disposed)callbacks.error(err.message);});
+  let renderedFrames=0;
+  renderer.domElement.dataset.renderedFrames='0';
   function render(){
     if(disposed)return;frame=requestAnimationFrame(render);const dt=Math.min(clock.getDelta(),.30);if(!ready)return;
     cityMixer.update(dt);roomMixer.update(dt);
@@ -359,9 +362,17 @@ export function createExperience(host,callbacks){
     if(rightWall)rightWall.visible=roomCamera.position.x<3.5;
     // Both scenes use this same camera and depth buffer. The facade genuinely
     // occludes the room until the camera passes through its smaller opening.
-    renderer.render(city,roomCamera);
-    renderer.autoClear=false;renderer.render(room,roomCamera);
-    renderer.render(entrance.windowScene,roomCamera);renderer.autoClear=true;
+    const visible=isRenderVisible(renderer.domElement);
+    renderer.domElement.dataset.renderState=visible?'visible':'hidden';
+    // Keep mixers, camera and theme intent current while the editorial page
+    // fully hides this surface. Avoid queuing invisible daylight shadow passes.
+    if(visible){
+      renderer.render(city,roomCamera);
+      renderer.autoClear=false;renderer.render(room,roomCamera);
+      renderer.render(entrance.windowScene,roomCamera);renderer.autoClear=true;
+      renderer.domElement.dataset.renderedFrames=String(++renderedFrames);
+      renderer.domElement.dataset.renderedDaylight=renderer.domElement.dataset.daylight;
+    }
     monitorSurface?.render(roomCamera);
   }render();
   return {choose,back,replay,start,scroll,fullView,suspend,setTheme,skip:()=>enterRoom(true),draw:(chapter)=>screenData?.draw(chapter),dispose(){disposed=true;monitorSurface?.dispose();sceneTheme?.dispose();host.removeEventListener('pointerdown',protectScreen,true);host.removeEventListener('click',protectScreen,true);host.removeEventListener('wheel',protectScreen,true);cancelAnimationFrame(frame);cancel();observer.disconnect();motionQuery.removeEventListener('change',motionChanged);roomMixer?.stopAllAction();cityMixer?.stopAllAction();host.removeEventListener('pointerdown',pointerDown);host.removeEventListener('pointermove',pointerMove);host.removeEventListener('pointerup',pointer);host.removeEventListener('pointercancel',pointerCancel);host.removeEventListener('pointerleave',pointerLeave);window.removeEventListener('wheel',wheel);window.removeEventListener('keydown',introKey);renderer.dispose();renderer.domElement.remove();for(const scene of [city,room,entrance?.windowScene])scene?.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m?.dispose();}});screenData?.texture.dispose();}};

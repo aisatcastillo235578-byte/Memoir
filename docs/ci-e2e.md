@@ -2,9 +2,64 @@
 
 Date: 2026-12-03. No commits, pushes, or remote workflow runs were initiated.
 
+## Follow-up: Linux run 47058835871
+
+This section supersedes the RAF-fence mitigation described in the historical investigation below. Work is on `fix/ci-reliability`; no commits, pushes, or remote workflow runs were initiated during this follow-up.
+
+### New evidence
+
+Inspected the actual [job 144088906304](https://github.com/aisatcastillo235578-byte/Memoir/actions/runs/47058835871/job/144088906304) at commit `3d045f5` and downloaded [browser-diagnostics artifact 15697330992](https://github.com/aisatcastillo235578-byte/Memoir/actions/runs/47058835871/artifacts/15697330992). The downloaded ZIP matches GitHub's SHA-256 digest `acf088449dd8a9eff61f0386ea70d0332e1086e6fda4a905c2fbf560fec3cf01`. Local evidence is retained under ignored `artifacts/ci-47058835871/`.
+
+- Linux used matching Chromium 159 and actual DPR 0.5. All security/unit/build checks, production browser security checks, and the lightweight capture regression passed.
+- Mobile Night captured in 3,072 ms; the next mobile Day capture failed after 30,044 ms. The diagnostic retry failed after 5,015 ms. Both call logs reached **fonts loaded**. Theme was Day `1.000`, intro stopped, camera settled, and navigation `PAGE_ACTIVE` for `year-1`.
+- The artifact's `capture-failure-3426.json` describes `failure.png`, not the original mobile Day image: the diagnostic retry overwrote the first failure's JSON. This evidence gap is fixed below.
+- Source inspection confirms `archive-pages.css` makes the entire `.world` opacity zero when page reveal reaches 1, and the persistent archive also fades to zero. Nevertheless, `experience.js` submitted city, room, and entrance render passes every RAF. Daylight enables a 2048-by-2048 shadow map that updates while the surface is invisible.
+
+### Diagnosis and correction
+
+The confirmed defect is unnecessary WebGL submission on fully invisible surfaces during the four-second mobile theme transition. The previous fence only canceled future JavaScript RAF callbacks at capture time; it neither synchronized previously submitted GPU work nor addressed the hidden rendering that preceded capture. A global RAF freeze also changes Chromium frame delivery while capture is requesting a surface. The artifact cannot establish which compositor/GPU operation hung, so a specific driver defect or fence-induced deadlock remains unproven.
+
+The fix addresses the confirmed rendering defect before capture:
+
+- Added `src/three/render-visibility.js`: native `checkVisibility` with opacity/visibility checks and a compatible computed-style fallback. Fully transparent ancestors, hidden elements and detached surfaces do not draw. Every nonzero opacity, including partial fades, keeps rendering.
+- World rendering skips only invisible WebGL passes. Mixers, traffic, camera state, theme tweens and monitor projection keep updating. Contexts, shaders and models remain allocated; the first visible frame uses current state.
+- Folder geometry and CSS projection keep updating while invisible. WebGL draws resume on visibility restoration even if the folder was previously idle.
+- Removed the test harness's RAF replacement, cancellation queue and capture pause. Native RAF stays active during screenshots. Fonts/paint readiness, the 30-second capture deadline, browser pinning and all security checks remain.
+- Added render-state/frame-count diagnostics. Counters record render submissions, **not GPU completion**. Failure records have unique capture filenames, plus canvas visibility/bounds/context-event evidence and separate readiness/capture timings.
+- Expanded regressions: native RAF during successful and rejected screenshot calls; visibility API and fallback; ancestor opacity zero versus partial opacity; detach/reveal; repeated real mobile Day/Night screenshots with unchanged hidden-canvas draw counters; and Home rendering resumed with the latest theme.
+
+No styles, content, routes, models, animation clips, easing, theme durations, or security policies were changed. Only production draw scheduling for invisible surfaces changed.
+
+### Follow-up verification
+
+Final verification used Windows, matching Chromium 159.0.8154.6, SwiftShader and DPR 0.5:
+
+| Check | Result |
+| --- | --- |
+| Capture regression | Passed: native RAF, visibility/fallback, errors propagate, both failure records retained |
+| Smoke / repeated mobile themes | Passed, zero runtime errors; hidden submission counters unchanged |
+| Mobile Day captures | 96 ms initial / 86 ms repeat; Night repeat 106 ms (individual local observations) |
+| Folder geometry/responsive/fallback and folder navigation | Passed |
+| Monitor / Home reveal / latest-theme rendering | Passed |
+| Camera transitions and seven entrance captures | Passed |
+| Sunrise / interrupted reversal / persistence | Passed |
+| Production security browser checks | Passed, including CSP attack probes and no unexpected runtime requests |
+| Unit suites | 5/5 passed |
+| Secret / repository-history / staged / lockfile scans | Passed, no findings |
+| npm audit --audit-level=low | 0 vulnerabilities |
+| npm run build | Passed, 71 modules; existing >500 kB chunk warning remains |
+
+The first full E2E run stopped at an existing camera test that recorded mobile width after only two RAFs. With changed render scheduling, that baseline could precede ResizeObserver/CSS3D settlement. The test now waits for the expected focused projection and stable camera/reader geometry before recording the baseline; its exact interrupted-zoom restoration assertion remains. The focused camera group then passed. All eight E2E files passed across the full and focused runs; the last run also rechecked the expanded capture regression and production security. No test was skipped or assertion removed. The exact new patch still requires an approved push and Linux CI run. This Windows workstation has no WSL/Linux runtime, so no patched-Linux pass is claimed.
+
+References: [CSSOM View visibility checks](https://drafts.csswg.org/cssom-view/#dom-element-checkvisibility), [Playwright screenshot API](https://playwright.dev/docs/api/class-page#page-screenshot).
+
+## Historical investigation of the first failure
+
+The following sections document the earlier attempt in commit `3d045f5`, including its now-removed RAF fence and the tests available at that time.
+
 ## Evidence and diagnosis
 
-The failed `audit` job [143622165051](https://github.com/aisatcastillo235578-byte/Memoir/actions/runs/46926348514/job/143622165051) reached the mobile Day screenshot in `smoke.test.mjs` (previously line 116). Its screenshot call log explicitly says **fonts loaded** before the 30-second timeout. All preceding security/build steps passed. Failure diagnostics reported Day `1.000`, intro motion stopped, and `PAGE_ACTIVE` for `year-1`.
+The failed `audit` job [143622165051](https://github.com/aisatcastillo235578-byte/Memoir/actions/runs/46926348514/job/143622165051) reached the mobile Day screenshot in `smoke.test.mjs` (previously line 116). Its screenshot call log explicitly says  **fonts loaded** before the 30-second timeout. All preceding security/build steps passed. Failure diagnostics reported Day `1.000`, intro motion stopped, and `PAGE_ACTIVE` for `year-1`.
 
 This confirms a timeout after font readiness, during screenshot capture, rather than a failed Day/navigation assertion or an unfinished font download. It does not identify a specific Chromium/GPU-driver defect: the original workflow did not retain browser traces or GPU diagnostics.
 

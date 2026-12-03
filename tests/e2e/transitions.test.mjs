@@ -1,6 +1,6 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
 import assert from 'node:assert/strict';
-import {launchBrowser,newPage,screenshot,failureScreenshot} from '../helpers/browser.mjs';
+import {launchBrowser,newPage,screenshot,failureScreenshot,stableReader} from '../helpers/browser.mjs';
 
 const browser=await launchBrowser();
 const page=await newPage(browser,{viewport:{width:640,height:400}});
@@ -126,6 +126,10 @@ try{
  await page.getByRole('article').waitFor();
  await page.waitForFunction(()=>{const r=document.querySelector('.reader');return r&&getComputedStyle(r).opacity==='1';});
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ // ResizeObserver and CSS3D projection must reach the focused endpoint before
+ // recording the width that interrupted zooms are required to restore.
+ await page.waitForFunction(()=>Math.abs(document.querySelector('.reader').getBoundingClientRect().width-innerWidth/1.18)<3);
+ await stableReader(page);
  const normalMobileWidth=(await page.locator('.reader').boundingBox()).width;
  await page.getByRole('button',{name:'Full view',exact:true}).click();
  assert.ok((await page.locator('.reader').boundingBox()).width<=390);

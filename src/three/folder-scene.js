@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {CSS3DObject,CSS3DRenderer} from 'three/addons/renderers/CSS3DRenderer.js';
 import gsap from 'gsap';
 import {folders,folderPoses} from '../data/folders.js';
+import {isRenderVisible} from './render-visibility.js';
 
 const W=292,H=180,rad=THREE.MathUtils.degToRad;
 function outline(tab=false){
@@ -159,6 +160,8 @@ export function createFolderScene(host,paper,onState,hooks={}){
     timeline?.kill();timeline=null;busy=false;zoomed=value;notify();const target=value?fittedZoom(records[current]):lastPose;
     const tl=makeTimeline();animatePose(tl,records[current],target,.55,0);
   }
+  let renderedFrames=0,wasVisible=false;
+  canvas.dataset.renderedFrames='0';
   function update(){
     if(attached&&current>=0){const r=records[current];r.root.updateMatrixWorld(true);grip.set(0,H/2,12).applyMatrix4(r.root.matrixWorld);rig.x=grip.x;rig.z=grip.z;rig.gripY=grip.y+22;}
     // Wheels stay on the rail. The cable angles toward the attached folder as
@@ -169,7 +172,11 @@ export function createFolderScene(host,paper,onState,hooks={}){
     cable.quaternion.setFromUnitVectors(axisY,cableEnd.sub(cableStart).normalize());
     const show=current>=0&&phase==='open'&&!paperSuppressed;paper.style.visibility=show?'visible':'hidden';paper.inert=!show;paper.setAttribute('aria-hidden',String(!show));
     if(current>=0){const r=records[current];r.root.updateMatrixWorld(true);matrix.copy(r.root.matrixWorld).multiply(new THREE.Matrix4().makeTranslation(0,0,12));matrix.decompose(documentSurface.position,documentSurface.quaternion,documentSurface.scale);}
-    renderer.render(scene,camera);css.render(overlay,camera);
+    if(isRenderVisible(canvas)){
+      renderer.render(scene,camera);
+      canvas.dataset.renderedFrames=String(++renderedFrames);
+    }
+    css.render(overlay,camera);
   }
   let down=null;
   function hit(e){pointer.set(e.offsetX/canvas.clientWidth*2-1,-e.offsetY/canvas.clientHeight*2+1);raycaster.setFromCamera(pointer,camera);return raycaster.intersectObjects(records.map(r=>r.root),true)[0]?.object.userData.folder;}
@@ -193,7 +200,15 @@ export function createFolderScene(host,paper,onState,hooks={}){
   canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('click',click);canvas.addEventListener('pointermove',move);host.parentElement.addEventListener('keydown',keydown);
   motion.addEventListener('change',motionChange);observer=new ResizeObserver(resize);observer.observe(host);
   document.fonts.ready.then(()=>{if(disposed)return;dirty=true;records.forEach((r,i)=>r.maps.forEach((map,j)=>{const fresh=labelTexture(folders[i],!!j);map.image=fresh.image;map.needsUpdate=true;fresh.dispose();}));});
-  function render(){if(disposed)return;if(dirty){dirty=false;update();}raf=requestAnimationFrame(render);}resize();notify();render();
+  function render(){
+    if(disposed)return;
+    const visible=isRenderVisible(canvas);
+    canvas.dataset.renderState=visible?'visible':'hidden';
+    if(visible&&!wasVisible)dirty=true;
+    wasVisible=visible;
+    if(dirty){dirty=false;update();}
+    raf=requestAnimationFrame(render);
+  }resize();notify();render();
   canvas.addEventListener('webglcontextlost',contextLost);canvas.addEventListener('webglcontextrestored',contextRestored);
   function contextLost(e){e.preventDefault();close();}
   function contextRestored(){dirty=true;}
