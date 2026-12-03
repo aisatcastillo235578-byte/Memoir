@@ -1,23 +1,23 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
-import {chromium} from 'playwright-core';
+import {launchBrowser,newPage,screenshot} from '../helpers/browser.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 fs.mkdirSync('artifacts/sunrise',{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await launchBrowser();
 try{
- const page=await browser.newPage({viewport:{width:1000,height:650},deviceScaleFactor:.65});
+ const page=await newPage(browser,{viewport:{width:1000,height:650}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  await page.goto(baseUrl);
  await page.waitForFunction(()=>document.querySelector('.get-started')&&!document.querySelector('.get-started').disabled,undefined,{timeout:60000});
  const value=()=>page.locator('.world > canvas').getAttribute('data-daylight');
  const endpoint=day=>page.waitForFunction(day=>document.querySelector('canvas').dataset.daylight===day,day,{timeout:45000});
- await page.screenshot({path:'artifacts/sunrise/night.png'});
+ await screenshot(page,{path:'artifacts/sunrise/night.png'});
  const camera=await page.locator('.world > canvas').getAttribute('data-camera-position');
  await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();
  const intermediate=await page.waitForFunction(()=>{const d=+document.querySelector('canvas').dataset.daylight;return d>.1&&d<.85?d:false},undefined,{timeout:30000});
  console.log('Sunrise intermediate:',await intermediate.jsonValue());
- await page.screenshot({path:'artifacts/sunrise/rising.png'});
- await endpoint('1.000');await page.screenshot({path:'artifacts/sunrise/day.png'});
+ await screenshot(page,{path:'artifacts/sunrise/rising.png'},{paintFrames:false});
+ await endpoint('1.000');await screenshot(page,{path:'artifacts/sunrise/day.png'});
  assert.equal(await page.locator('.world > canvas').getAttribute('data-camera-position'),camera,'Theme must not move the camera');
  await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();await endpoint('0.000');
  // Interrupt Day before it settles, then return to Night with no stale completion.

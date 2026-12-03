@@ -1,25 +1,23 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
-import { chromium } from 'playwright-core';
+import {launchBrowser,newPage,screenshot,failureScreenshot,paint,stableReader} from '../helpers/browser.mjs';
 import fs from 'node:fs';
 fs.mkdirSync('artifacts/smoke',{recursive:true});
-const executablePath=process.env.CHROME_PATH||'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-if(!fs.existsSync(executablePath))throw new Error('Set CHROME_PATH to your Chrome executable.');
-const browser=await chromium.launch({executablePath,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const browser=await launchBrowser();
 try{
- const page=await browser.newPage({viewport:{width:1000,height:650},deviceScaleFactor:Number(process.env.SMOKE_DPR||1)});
+ const page=await newPage(browser,{viewport:{width:1000,height:650}});
  let errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error('pageerror',e.message)});page.on('console',m=>{if(m.type()==='error'){errors.push(m.text());console.error('console',m.text())}});
  await page.goto(baseUrl,{waitUntil:'domcontentloaded'});
  await page.locator('.figma-welcome-title').waitFor({timeout:45000});
  if(await page.locator('.window-glow').count())throw Error('Unexpected flash overlay');
  await page.waitForFunction(()=>document.querySelector('.get-started')&&!document.querySelector('.get-started').disabled,undefined,{timeout:45000});
- await page.waitForTimeout(500);
+ await paint(page);
  if(await page.getByRole('button',{name:'Search stories'}).count())throw Error('Search should be removed');
  await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('canvas').dataset.daylight==='1.000',undefined,{timeout:30000});
- await page.screenshot({path:'artifacts/smoke/website-day-intro.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-day-intro.png'});
  await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('canvas').dataset.daylight==='0.000',undefined,{timeout:30000});
- await page.screenshot({path:'artifacts/smoke/website-intro-preview.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-intro-preview.png'});
  await page.getByRole('button',{name:'Get Started'}).click();
  await page.getByRole('button',{name:'Please scroll',exact:true}).waitFor({timeout:15000});
  const introCamera=()=>page.locator('.world > canvas').getAttribute('data-camera-position');
@@ -40,16 +38,15 @@ try{
  await page.waitForFunction(advanced=>{const c=document.querySelector('canvas');return +c.dataset.introProgress<+advanced&&c.dataset.introMoving==='false';},advanced,{timeout:30000});
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  if(await introCamera()===stopped)throw Error('Reverse scrolling did not retreat');
- await page.screenshot({path:'artifacts/smoke/website-scroll-intro.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-scroll-intro.png'});
  for(let n=0;n<7;n++){await page.mouse.wheel(0,750);await page.waitForTimeout(120);}
 
  await page.locator('.app.room-landing').waitFor({timeout:60000}).catch(async error=>{
   console.log('Intro failure state:',await page.evaluate(()=>({app:document.querySelector('.app')?.className,fade:document.querySelector('.window-glow')?.style.opacity,camera:document.querySelector('canvas')?.dataset.cameraPosition})));
-  await page.screenshot({path:'artifacts/smoke/intro-failure.png'});throw error;
+  await failureScreenshot(page,'artifacts/smoke/intro-failure.png');throw error;
  });
- await page.waitForTimeout(900);
- await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
- await page.screenshot({path:'artifacts/smoke/website-room-preview.png'});
+ await stableReader(page);
+ await screenshot(page,{path:'artifacts/smoke/website-room-preview.png'});
  const camera=()=>page.locator('.world > canvas').getAttribute('data-camera-position');
  const first=await camera();
  await page.mouse.move(450,260);await page.mouse.down();await page.mouse.move(560,290,{steps:4});await page.mouse.up();await page.mouse.wheel(0,-650);await page.waitForTimeout(350);
@@ -57,7 +54,7 @@ try{
  if(await page.locator('.app.reader-open').count())throw Error('Drag unexpectedly focused the monitor');
  const archive=page.locator('.folder-hero');await archive.waitFor();
  if(await archive.locator('.archive-keyboard button').count()!==6)throw Error('Home archive must have six folders');
- await page.screenshot({path:'artifacts/smoke/website-monitor-outside.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-monitor-outside.png'});
  await page.getByRole('button',{name:'Open monitor',exact:true}).click();
  if(!await page.locator('.reader').isVisible())throw Error('The live monitor disappeared during the approach');
  await page.waitForFunction(first=>document.querySelector('canvas').dataset.cameraPosition!==first,first,{timeout:30000});
@@ -72,7 +69,7 @@ try{
  if(!await page.locator('nav[aria-label="Main navigation"] button.selected').filter({hasText:'1st Year'}).count())throw Error('Folder navigation did not activate its tab');
  await page.locator('.journey-page').getByRole('button',{name:'Zoom Out',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='IDLE',undefined,{timeout:45000});
- await page.screenshot({path:'artifacts/smoke/website-home-reader.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-home-reader.png'});
  await page.locator('nav[aria-label="Main navigation"]').getByRole('button',{name:'1st Year',exact:true}).click();
  await page.getByRole('article',{name:'Where it all began'}).waitFor({timeout:35000});
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE',undefined,{timeout:45000});
@@ -80,18 +77,18 @@ try{
  const navbar=await page.locator('.topbar').boundingBox();
  if(paper.width<990||paper.y<navbar.y+navbar.height||paper.y>navbar.y+navbar.height+16)throw Error('Editorial paper must fill the viewport below the original navbar');
  if(await page.locator('.journey-page').evaluate(el=>getComputedStyle(el).backgroundColor)!=='rgb(246, 237, 225)')throw Error('Editorial paper color changed');
- await page.screenshot({path:'artifacts/smoke/website-reader-preview.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-reader-preview.png'});
  await page.locator('.journey-page').getByRole('button',{name:'Zoom Out',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='IDLE',undefined,{timeout:45000});
  const monitorBox=await page.locator('.reader').boundingBox();
  const focusedCamera=await camera();
  await page.getByRole('button',{name:'Full view',exact:true}).click();
  await page.waitForFunction(focused=>document.querySelector('canvas').dataset.cameraPosition!==focused,focusedCamera,{timeout:30000});
- await page.waitForTimeout(1300);
+ await stableReader(page);
  const expandedBox=await page.locator('.reader').boundingBox();
  if(expandedBox.width<=monitorBox.width||await camera()===focusedCamera)throw Error('Full view did not expand the monitor and zoom closer');
- await page.screenshot({path:'artifacts/smoke/website-full-view-preview.png'});
- await page.keyboard.press('Escape');await page.waitForTimeout(1400);
+ await screenshot(page,{path:'artifacts/smoke/website-full-view-preview.png'});
+ await page.keyboard.press('Escape');await stableReader(page);
  if(await page.locator('.reader-expanded').count())throw Error('Escape did not return to monitor');
  await page.locator('nav[aria-label="Main navigation"]').getByRole('button',{name:'1st Year',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE',undefined,{timeout:45000});
@@ -99,8 +96,8 @@ try{
  if(await page.locator('nav').getByRole('button',{name:'Portfolio',exact:true}).count())throw Error('Portfolio chapter should be removed');
  await page.locator('nav').getByRole('button',{name:'About',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation').dataset.destination==='about',undefined,{timeout:45000});
- await page.waitForTimeout(700);
- await page.screenshot({path:'artifacts/smoke/website-about.png'});
+ await paint(page);
+ await screenshot(page,{path:'artifacts/smoke/website-about.png'});
  await page.locator('.journey-page').getByRole('button',{name:'Zoom Out',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='IDLE',undefined,{timeout:45000});
  await page.getByRole('button',{name:'Room',exact:true}).click();
@@ -110,14 +107,14 @@ try{
  await page.getByRole('button',{name:'Menu',exact:true}).click();
  await page.locator('nav').getByRole('button',{name:'1st Year',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation').dataset.destination==='year-1',undefined,{timeout:45000});
- if(await page.locator('.journey-page').evaluate(el=>el.scrollWidth>el.clientWidth))throw Error('Mobile editorial page overflows horizontally');await page.screenshot({path:'artifacts/smoke/website-mobile-preview.png'});
+ if(await page.locator('.journey-page').evaluate(el=>el.scrollWidth>el.clientWidth))throw Error('Mobile editorial page overflows horizontally');await screenshot(page,{path:'artifacts/smoke/website-mobile-preview.png'});
  await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('canvas').dataset.daylight==='1.000',undefined,{timeout:30000});
- await page.screenshot({path:'artifacts/smoke/website-mobile-day.png'});
+ await screenshot(page,{path:'artifacts/smoke/website-mobile-day.png'});
  await page.reload();
  // Reloading creates fresh software-WebGL contexts for both scenes.
  await page.waitForFunction(()=>document.querySelector('.world > canvas')?.dataset.daylight==='1.000',undefined,{timeout:120000});
  if(await page.locator('.app').getAttribute('data-theme')!=='day')throw Error('Day mode preference was not restored');
  console.log(JSON.stringify({checked:['welcome','Get Started','scroll-controlled intro','intro stays still','intro hover rotation','reverse scroll','room','fixed room after drag and wheel','monitor opens Home','six 3D Home folders','folder opening','View Folder and Zoom Out','explicit chapter selection','full view zoom','Escape restores monitor','chapter reader','search removed','portfolio removed','About page','day/night lighting','saved theme','back to room','mobile reading mode'],errors}));
  if(errors.length)process.exitCode=1;
-}catch(error){const failed=browser.contexts()[0]?.pages()[0];if(failed){console.log('Failure diagnostics:',await failed.evaluate(()=>({app:document.querySelector('.app')?.className,scene:document.querySelector('.world>canvas')?.dataset,navigation:document.querySelector('.folder-navigation')?.dataset})));await failed.screenshot({path:'artifacts/smoke/failure.png'});}throw error;}finally{await browser.close();}
+}catch(error){const failed=browser.contexts()[0]?.pages()[0];if(failed){console.log('Failure diagnostics:',await failed.evaluate(()=>({app:document.querySelector('.app')?.className,scene:document.querySelector('.world>canvas')?.dataset,navigation:document.querySelector('.folder-navigation')?.dataset})));await failureScreenshot(failed,'artifacts/smoke/failure.png');}throw error;}finally{await browser.close();}

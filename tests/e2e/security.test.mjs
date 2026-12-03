@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
-import {chromium} from 'playwright-core';
+import {launchBrowser,preparePage,renderScale,screenshot} from '../helpers/browser.mjs';
 import {securityHeaders,productionHeaders,metaPolicy} from '../../config/security-headers.js';
 
 const url='http://127.0.0.1:4317',output='artifacts/security';fs.mkdirSync(output,{recursive:true});
@@ -22,10 +22,10 @@ try{
   assert(res.status>=400||res.headers.get('content-type')?.includes('text/html'),'Private path must not serve a project file');
   assert(!body.includes('createExperience')&&!body.includes('devDependencies'),'Project source/configuration leaked');
  }
- const executablePath=process.env.CHROME_PATH||['C:/Program Files/Google/Chrome/Application/chrome.exe','/usr/bin/google-chrome','/usr/bin/chromium'].find(file=>fs.existsSync(file));assert(executablePath,'Set CHROME_PATH');
- browser=await chromium.launch({executablePath,headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const context=await browser.newContext({viewport:{width:1000,height:650},deviceScaleFactor:.5,reducedMotion:'reduce'}),page=await context.newPage(),errors=[],requests=[];
+ browser=await launchBrowser();
+ const context=await browser.newContext({viewport:{width:1000,height:650},deviceScaleFactor:renderScale(.5),reducedMotion:'reduce'}),page=await context.newPage(),errors=[],requests=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});page.on('request',request=>requests.push(request.url()));
+ await preparePage(page);
  await page.goto(url);await page.waitForFunction(()=>document.querySelector('.get-started')&&!document.querySelector('.get-started').disabled,undefined,{timeout:120000});
  assert.equal(await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),metaPolicy);
  await page.getByRole('button',{name:'Switch to day mode',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.world>canvas')?.dataset.daylight==='1.000');
@@ -37,10 +37,10 @@ try{
  await page.waitForFunction(()=>document.querySelector('.folder-navigation')?.dataset.navigationState==='PAGE_ACTIVE');
  await page.locator('nav[aria-label="Main navigation"]').getByRole('button',{name:'2nd Year',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation')?.dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation')?.dataset.destination==='year-2');
- await page.screenshot({path:`${output}/production-desktop.png`});
+ await screenshot(page,{path:`${output}/production-desktop.png`});
  await page.setViewportSize({width:390,height:844});assert(await page.locator('.journey-page').evaluate(el=>el.scrollWidth<=el.clientWidth));
  await page.reload();await page.waitForFunction(()=>document.querySelector('.world>canvas')?.dataset.daylight==='0.000',undefined,{timeout:120000});
- assert.equal(await page.locator('.journey-page h1').textContent(),'2nd Year');await page.screenshot({path:`${output}/production-mobile.png`});
+ assert.equal(await page.locator('.journey-page h1').textContent(),'2nd Year');await screenshot(page,{path:`${output}/production-mobile.png`});
  assert.deepEqual(await context.cookies(),[]);assert.deepEqual(await page.evaluate(()=>Object.keys(localStorage)),['btc-theme']);assert.equal(await page.evaluate(()=>sessionStorage.length),0);
  assert(!requests.some(request=>!request.startsWith(url)&&!request.startsWith('blob:')&&!request.startsWith('data:')),'Unexpected external runtime request');
  if(errors.length)console.error('Unexpected errors by directive:',errors.map(message=>message.match(/(?:font-src|connect-src|script-src|style-src|img-src)/)?.[0]||'runtime'));

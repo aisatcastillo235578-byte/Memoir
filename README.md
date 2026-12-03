@@ -124,9 +124,11 @@ npm test
 CHROME_PATH=/path/to/chrome SMOKE_DPR=0.5 npm test
 ```
 
-`CHROME_PATH` defaults to the existing Windows Chrome location. `SMOKE_DPR` defaults to `1`; it changes smoke-test raster resolution, not the CSS viewport or app behavior.
+Local tests find standard Windows/Linux Chrome locations; `CHROME_PATH` overrides that choice. CI installs the headless Chromium revision matching the lockfile's Playwright version. To use it locally, run `node node_modules/playwright-core/cli.js install chromium --only-shell`, then set `E2E_MANAGED_BROWSER=1` (and unset `CHROME_PATH`). Set `PLAYWRIGHT_BROWSERS_PATH` during both installation and testing if using a custom cache.
 
-`TEST_BASE_URL` optionally points all seven existing browser suites at a separate local dev server. For example, run `npm run dev -- --port 5175`, then set `$env:TEST_BASE_URL='http://127.0.0.1:5175'` in the test terminal. The default remains port 5173. `test:security` starts its own production preview on port 4317 after a build; it also finds standard Linux Chrome/Chromium paths when `CHROME_PATH` is unset.
+`E2E_DPR=0.5` sets the actual browser render scale across every browser suite, including production security checks. CSS viewport sizes and layout assertions stay unchanged. `SMOKE_DPR` remains supported as a fallback alias; otherwise every suite defaults to `0.5` for software-rendering reliability. The transition/entrance checks use real context scaling rather than overriding `window.devicePixelRatio`.
+
+`TEST_BASE_URL` optionally points the application browser suites at a separate local dev server. For example, run `npm run dev -- --port 5175`, then set `$env:TEST_BASE_URL='http://127.0.0.1:5175'` in the test terminal. The default remains port 5173. `test:security` starts its own production preview on port 4317 after a build; it also finds standard Linux Chrome/Chromium paths when `CHROME_PATH` is unset.
 
 ## Security and publishing
 
@@ -152,12 +154,12 @@ npm run test:unit     # no browser or dev server needed
 npm test             # original end-to-end smoke flow
 npm run test:archive  # folder geometry, pickup, zoom, page morph, queue, mobile/fallback
 npm run test:camera   # camera interruption/reduced motion and rendered entrance
-npm run test:e2e     # all seven browser suites, sequentially
+npm run test:e2e     # capture regression + seven application suites, sequentially
 npm run test:all     # unit checks, then all browser suites
 npm run build
 ```
 
-Browser suites require `npm run dev` in another terminal and can take several minutes on software-rendered WebGL. Screenshots and failure diagnostics go to ignored `artifacts/` subfolders. The structure unit check verifies local imports, Vite fixture URLs, model paths, the HTML entry, and the public/private configuration boundary.
+Browser suites require `npm run dev` in another terminal and can take several minutes on software-rendered WebGL. Screenshots and failure diagnostics go to ignored `artifacts/` subfolders. Shared helpers in `tests/helpers/browser.mjs` wait for fonts and painted frames, then pause JavaScript RAF submissions only while capturing; animations resume in `finally`, including when capture fails. Capture still has its 30-second limit. Endpoint checks replace layout settling sleeps; deliberate gesture/idle/stale-callback observation windows remain. CI retains artifacts on failure. See [the CI investigation](docs/ci-e2e.md) for evidence, limitations, and verification results. The structure unit check verifies local imports, Vite fixture URLs, model paths, the HTML entry, and the public/private configuration boundary.
 
 For a change: update the appropriate data/component/controller, run the relevant focused check, run smoke for shared interaction changes, then build. Keep dependencies recorded in `package-lock.json`; a fresh clone should use `npm ci`. JavaScript modules/utilities/styles use kebab-case filenames; React components/pages/layouts use PascalCase, and hooks use `useName.js`. Imports name their actual files explicitly so case-sensitive hosts work too.
 

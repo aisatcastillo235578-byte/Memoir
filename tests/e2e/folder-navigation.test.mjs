@@ -1,10 +1,10 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {chromium} from 'playwright-core';
+import {launchBrowser,newPage,screenshot,failureScreenshot} from '../helpers/browser.mjs';
 fs.mkdirSync('artifacts/folder-navigation',{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-const page=await browser.newPage({viewport:{width:1200,height:800},deviceScaleFactor:.5,hasTouch:true});
+const browser=await launchBrowser();
+const page=await newPage(browser,{viewport:{width:1200,height:800},hasTouch:true});
 const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.log('pageerror',e.message);});
 const fixture=`<!doctype html><html><body style="margin:0;font-family:Manrope;background:#E27657;color:#25314B"><div id="root"></div><script type="module">
  import React from '/node_modules/.vite/deps/react.js';import ReactDOM from '/node_modules/.vite/deps/react-dom_client.js';import FolderNavigation from '/src/components/archive/FolderNavigation.jsx';import {chapters} from '/src/data/chapters.js';import ChapterPage from '/src/pages/ChapterPage.jsx';
@@ -25,7 +25,7 @@ try{
  assert.equal(await page.locator('.journey-page h1').textContent(),'1st Year');assert(await page.locator('.journey-page').evaluate(el=>el.scrollHeight>el.clientHeight));
  const paper=await page.locator('.journey-page').boundingBox();assert.equal(paper.x,0);assert.equal(paper.width,1200);assert.equal(paper.y,72);
  assert.equal(await page.locator('.journey-page').evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(246, 237, 225)');
- await page.screenshot({path:'artifacts/folder-navigation/year-one.png'});
+ await screenshot(page,{path:'artifacts/folder-navigation/year-one.png'});
  await page.locator('.journey-page').evaluate(el=>el.scrollTop=el.scrollHeight);const header=await page.locator('nav[aria-label="Main navigation"]').boundingBox();
  await nav('year-2');await settled('PAGE_ACTIVE','year-2');assert.equal((await page.locator('nav[aria-label="Main navigation"]').boundingBox()).y,header.y);
  const phases=await page.evaluate(()=>probe.events.map(x=>x.state));
@@ -37,13 +37,13 @@ try{
  await nav('year-4');await page.waitForTimeout(100);await nav('year-1');await page.waitForTimeout(100);await nav('about');await settled('PAGE_ACTIVE','about');assert.equal(await page.locator('.journey-page h1').textContent(),'About');
  await page.emulateMedia({reducedMotion:'reduce'});await nav('contact');await settled('PAGE_ACTIVE','contact');assert(await page.locator('.journey-page').getByText('Contact information',{exact:true}).isVisible());
  await nav('home');await settled('IDLE');
- await page.setViewportSize({width:390,height:844});await nav('ojt');await settled('PAGE_ACTIVE','ojt');await page.screenshot({path:'artifacts/folder-navigation/mobile-ojt.png'});
+ await page.setViewportSize({width:390,height:844});await nav('ojt');await settled('PAGE_ACTIVE','ojt');await screenshot(page,{path:'artifacts/folder-navigation/mobile-ojt.png'});
  assert(await page.locator('.journey-page').evaluate(el=>el.scrollWidth<=el.clientWidth));
  await nav('year-4');await settled('PAGE_ACTIVE','year-4');assert(await page.locator('.journey-page').getByText('Baseline research project',{exact:true}).isVisible());
- await nav('home');await settled('IDLE');await page.screenshot({path:'artifacts/folder-navigation/mobile-home.png'});
+ await nav('home');await settled('IDLE');await screenshot(page,{path:'artifacts/folder-navigation/mobile-home.png'});
  await page.emulateMedia({reducedMotion:'no-preference'});await nav('year-2');await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='MORPHING_TO_PAGE');await nav('year-2');await settled('PAGE_ACTIVE','year-2');
  assert(await page.locator('.journey-page').evaluate(el=>!el.inert&&getComputedStyle(el).opacity==='1'),'Repeated destination during morph must reveal an interactive page');
- await nav('year-3');await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='MORPHING_TO_PAGE');await page.screenshot({path:'artifacts/folder-navigation/mid-morph.png'});await page.setViewportSize({width:768,height:1024});await settled('PAGE_ACTIVE','year-3');
+ await nav('year-3');await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='MORPHING_TO_PAGE');await screenshot(page,{path:'artifacts/folder-navigation/mid-morph.png'},{paintFrames:false});await page.setViewportSize({width:768,height:1024});await settled('PAGE_ACTIVE','year-3');
  await nav('year-1');await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='MORPHING_TO_FOLDER');await page.evaluate(()=>probe.unmount());await page.waitForTimeout(700);assert.equal(await page.locator('canvas').count(),0,'Unmount must release both renderer surfaces');
  await page.emulateMedia({reducedMotion:'reduce'});await page.goto(baseUrl+'/__folder-navigation-checks?deferred=1#/year-2');await page.locator('.archive-canvas').waitFor();await settled('IDLE','home');assert.equal(await page.locator('.folder-hero').getAttribute('data-selected'),'','Early Home must wait for the refreshed folder to be restored');
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return /webgl/i.test(type)?null:get.call(this,type,...args);};});
@@ -55,5 +55,5 @@ try{
  await page.setViewportSize({width:390,height:844});const mobileCards=await page.locator('.editorial-project').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));assert.equal(mobileCards[0].x,mobileCards[1].x);assert(mobileCards[1].y>mobileCards[0].y,'Mobile gallery needs one column');
  assert(await page.locator('.journey-page').evaluate(el=>el.scrollWidth<=el.clientWidth));
  assert.deepEqual(errors,[]);console.log('PASS: preview â†’ page, full reverse, tab pickup, year-to-year order, scroll/nav separation, latest request, all routes, mobile, reduced motion, persistent archive');
-}catch(error){await page.screenshot({path:'artifacts/folder-navigation/failure.png'});console.log(await page.evaluate(()=>({state:document.querySelector('.folder-navigation')?.dataset,events:window.probe?.events.slice(-18)})));throw error;}finally{await browser.close();}
+}catch(error){await failureScreenshot(page,'artifacts/folder-navigation/failure.png');console.log(await page.evaluate(()=>({state:document.querySelector('.folder-navigation')?.dataset,events:window.probe?.events.slice(-18)})));throw error;}finally{await browser.close();}
 

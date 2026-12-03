@@ -1,15 +1,11 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
+import {launchBrowser,newPage,screenshot,failureScreenshot} from '../helpers/browser.mjs';
 
-const browser=await chromium.launch({
- executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',
- headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']
-});
-const page=await browser.newPage({viewport:{width:640,height:400}});
+const browser=await launchBrowser();
+const page=await newPage(browser,{viewport:{width:640,height:400}});
 const errors=[];
 page.on('pageerror',e=>errors.push(e.message));
-await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{value:.5}));
 await page.route('**/__transition-checks',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><html><body style="margin:0"><div id="host" style="width:100vw;height:100vh"></div></body></html>'}));
 
 async function loadScene(){
@@ -87,7 +83,7 @@ try{
  await page.waitForTimeout(150);
  await intent(()=>{probe.api.choose(probe.chapterById('year-2'));probe.events=[];});
  await page.setViewportSize({width:390,height:844});
- await stage('reader');await page.waitForTimeout(250);
+ await stage('reader');await page.waitForFunction(()=>Math.abs(probe.rect.width-390/1.18)<3);
  const resized=await intent(()=>({events:probe.events,rect:probe.rect}));
  assert.equal(resized.events.filter(e=>e[0]==='stage'&&e[1]==='reader').length,1);
  assert.equal(resized.events.some(e=>e[0]==='stage'&&e[1]==='room'),false,'Cancelled return callback fired');
@@ -147,7 +143,7 @@ try{
  assert.equal(await page.locator('.reader-expanded').count(),0);
  const box=await page.locator('.reader').boundingBox();
  assert.ok(Math.abs(box.width-normalMobileWidth)<3&&box.x>=0,'Interrupted zoom left stale sizing');
- await page.screenshot({path:'artifacts/smoke/transitions-mobile.png'});
+ await screenshot(page,{path:'artifacts/smoke/transitions-mobile.png'});
  await page.setViewportSize({width:1440,height:900});
  await page.getByRole('button',{name:'Reading mode',exact:true}).click();
  await page.getByRole('button',{name:'3D view',exact:true}).waitFor();
@@ -160,7 +156,7 @@ try{
  await page.waitForFunction(width=>document.querySelector('.reader').getBoundingClientRect().width>width*1.05,normalDesktopWidth,{timeout:30000});
  const fullBox=await page.locator('.reader').boundingBox();
  assert.ok(fullBox.width>normalDesktopWidth*1.05&&fullBox.width<=1440,'Reduced motion must finish the monitor zoom');
- await page.screenshot({path:'artifacts/smoke/transitions-full-view.png'});
+ await screenshot(page,{path:'artifacts/smoke/transitions-full-view.png'});
  await page.getByRole('button',{name:'Room',exact:true}).click();
  await page.locator('.room-landing').waitFor();
  await page.getByRole('article').waitFor();
@@ -173,5 +169,5 @@ try{
   const reader=document.querySelector('.reader'),box=reader?.getBoundingClientRect();
   return {viewport:[innerWidth,innerHeight],reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,reader:reader?.className,box:box?.toJSON(),style:reader?.getAttribute('style'),transform:reader&&getComputedStyle(reader).transform};
  }));
- await page.screenshot({path:'artifacts/smoke/transition-failure.png'});throw error;
+ await failureScreenshot(page,'artifacts/smoke/transition-failure.png');throw error;
 }finally{await browser.close();}

@@ -5,7 +5,7 @@ const suites={
  unit:['unit/structure.test.mjs','unit/quad-transform.test.mjs','unit/student.test.mjs','unit/scene-theme.test.mjs','unit/security.test.mjs'],
  archive:['e2e/folders.test.mjs','e2e/folder-navigation.test.mjs'],
  camera:['e2e/transitions.test.mjs','e2e/entrance.test.mjs'],
- e2e:['e2e/smoke.test.mjs','e2e/folders.test.mjs','e2e/folder-navigation.test.mjs','e2e/monitor.test.mjs','e2e/transitions.test.mjs','e2e/entrance.test.mjs','e2e/sunrise.test.mjs'],
+ e2e:['e2e/capture.test.mjs','e2e/smoke.test.mjs','e2e/folders.test.mjs','e2e/folder-navigation.test.mjs','e2e/monitor.test.mjs','e2e/transitions.test.mjs','e2e/entrance.test.mjs','e2e/sunrise.test.mjs'],
 };
 const name=process.argv[2]||'unit',files=name==='all'?[...suites.unit,...suites.e2e]:suites[name];
 if(!files)throw new Error(`Unknown suite: ${name}. Use unit, archive, camera, e2e, or all.`);

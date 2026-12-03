@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-import {chromium} from 'playwright-core';
+import {launchBrowser,newPage,screenshot} from '../helpers/browser.mjs';
 import {connectEntrance,entryPosition} from '../../src/three/entrance.js';
 
 // Inspect the real GLB geometry without needing an image decoder in Node.
@@ -57,13 +57,12 @@ let mobileCrossing;
 for(let t=0;t<=1;t+=.0005){const p=entryPosition(new THREE.Vector3(),start,velocity,mobileEnd,t,4);if(p.z<=9.5){mobileCrossing=p;break;}}
 assert.ok(mobileCrossing&&Math.abs(mobileCrossing.x)<entrance.width/2-.04&&Math.abs(mobileCrossing.y-1.8)<entrance.height/2-.04,'Mobile camera must also pass through the opening');
 
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await launchBrowser();
 try{
  fs.mkdirSync('artifacts/entrance',{recursive:true});
- const page=await browser.newPage({viewport:{width:1000,height:650}}),errors=[];
+ const page=await newPage(browser,{viewport:{width:1000,height:650}}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
- await page.addInitScript(()=>Object.defineProperty(window,'devicePixelRatio',{value:.65}));
- await page.route('**/__entrance-checks',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html><body style="margin:0"><div id="host" style="width:100vw;height:100vh"></div></body></html>'}));
+  await page.route('**/__entrance-checks',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html><body style="margin:0"><div id="host" style="width:100vw;height:100vh"></div></body></html>'}));
  await page.goto(baseUrl+'/__entrance-checks');
  await page.evaluate(async()=>{
   const source=await (await fetch('/src/three/experience.js')).text();
@@ -82,7 +81,7 @@ try{
     console.error('ENTRY FRAME',name,await page.evaluate(()=>({stage:entranceProbe.stage,progress:document.querySelector('canvas').dataset.introProgress})));
     throw error;
   });
-  await page.screenshot({path:`artifacts/entrance/${name}.png`});
+  await screenshot(page,{path:`artifacts/entrance/${name}.png`});
  }
  assert.equal(await page.evaluate(()=>entranceProbe.stage),'room');
  assert.deepEqual(errors,[]);

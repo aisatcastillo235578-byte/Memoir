@@ -1,13 +1,13 @@
 const baseUrl=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
 ﻿import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {chromium} from 'playwright-core';
+import {launchBrowser,newPage,screenshot,failureScreenshot} from '../helpers/browser.mjs';
 import {journeys} from '../../src/data/chapters.js';
 assert.deepEqual(journeys.map(chapter=>chapter.id),['year-1','year-2','year-3','year-4','ojt','about']);
 fs.mkdirSync('artifacts/live-monitor',{recursive:true});
-const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const browser=await launchBrowser();
 try{
- const page=await browser.newPage({viewport:{width:1100,height:760},deviceScaleFactor:.65,reducedMotion:'reduce'}),errors=[];
+ const page=await newPage(browser,{viewport:{width:1100,height:760},reducedMotion:'reduce'}),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
  const frame=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  const settled=(state,id)=>page.waitForFunction(({state,id})=>{const el=document.querySelector('.folder-navigation');return el?.dataset.navigationState===state&&(!id||el.dataset.destination===id);},{state,id},{timeout:45000});
@@ -37,7 +37,7 @@ try{
  assert.equal(await paper.evaluate(el=>getComputedStyle(el).backgroundColor),color,'Editorial paper stays cream in both themes');
  assert.equal(await paper.evaluate(el=>el.scrollTop),scroll);assert(await page.evaluate(()=>originalPage===document.querySelector('.journey-page')));
  await page.getByRole('button',{name:'Switch to night mode',exact:true}).click();await frame();
- await page.screenshot({path:'artifacts/live-monitor/chapter-page.png'});
+ await screenshot(page,{path:'artifacts/live-monitor/chapter-page.png'});
  await paper.getByRole('button',{name:'Zoom Out',exact:true}).click();await settled('IDLE','home');await frame();
  assert.equal(await selected(),'Home');assert(await page.evaluate(()=>originalBody===document.querySelector('.reader .article-body')&&originalArchive===document.querySelector('.archive-canvas')));
  await page.getByRole('button',{name:'Room',exact:true}).click();await page.locator('.room-landing').waitFor();await frame();
@@ -60,9 +60,9 @@ try{
  await page.getByRole('button',{name:'Open ABOUT ME folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('FOLDER_PREVIEW');
  await page.getByRole('button',{name:'View Folder',exact:true}).focus();await page.keyboard.press('Enter');await settled('PAGE_ACTIVE','about');await frame();
  const mobile=await paper.boundingBox();assert.equal(mobile.x,0);assert.equal(mobile.width,390);assert(await paper.evaluate(el=>el.scrollWidth<=el.clientWidth));
- await page.screenshot({path:'artifacts/live-monitor/mobile-page.png'});
+ await screenshot(page,{path:'artifacts/live-monitor/mobile-page.png'});
  await page.goBack();await settled('IDLE','home');assert.equal(await selected(),'Home');
  await page.goForward();await settled('PAGE_ACTIVE','about');await page.reload();await settled('PAGE_ACTIVE','about');
  assert.equal(await selected(),'About');assert.equal(await page.locator('.journey-page h1').textContent(),'About');
  assert.deepEqual(errors,[]);console.log('PASS: outside Home keyboard controls, persistent monitor DOM, full-page bounds/scroll/themes, Full view/Escape interruption, Reading mode, mobile, history and reload');
-}catch(error){const page=browser.contexts()[0]?.pages()[0];if(page){console.error('MONITOR DEBUG',await page.evaluate(()=>({app:document.querySelector('.app')?.className,reader:document.querySelector('.reader')?.className,width:document.querySelector('.reader')?.getBoundingClientRect().width,focus:document.activeElement?.outerHTML,scene:document.querySelector('.world > canvas')?.dataset})));await page.screenshot({path:'artifacts/live-monitor/failure.png'});}throw error;}finally{await browser.close();}
+}catch(error){const page=browser.contexts()[0]?.pages()[0];if(page){console.error('MONITOR DEBUG',await page.evaluate(()=>({app:document.querySelector('.app')?.className,reader:document.querySelector('.reader')?.className,width:document.querySelector('.reader')?.getBoundingClientRect().width,focus:document.activeElement?.outerHTML,scene:document.querySelector('.world > canvas')?.dataset})));await failureScreenshot(page,'artifacts/live-monitor/failure.png');}throw error;}finally{await browser.close();}
