@@ -90,12 +90,12 @@ export function createFolderScene(host,paper,onState,hooks={}){
   const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),grip=new THREE.Vector3(),matrix=new THREE.Matrix4(),cableStart=new THREE.Vector3(),cableEnd=new THREE.Vector3(),axisY=new THREE.Vector3(0,1,0);
   let lastPose=null,observer,paperSuppressed=false,restorePending=null,fontsReady=false,rebasePending=false,parkOnReturn=true,lastSize='';
   const waiters=new Set();
-  function getState(){if(recovery)return recovery.getState();return {current,zoomed,busy,phase};}
+  function getState(){if(recovery)return recovery.getState();return {current,zoomed,busy,phase,animationTime:timeline?.totalTime()??null,fontsReady};}
   function flush(){if(fontsReady&&!busy&&pending===current&&restorePending===null){waiters.forEach(resolve=>resolve(!disposed));waiters.clear();}}
   function whenSettled(){if(recovery)return recovery.whenSettled();return disposed?Promise.resolve(false):fontsReady&&!busy&&pending===current&&restorePending===null?Promise.resolve(true):new Promise(resolve=>waiters.add(resolve));}
   function notify(){if(disposed)return;dirty=true;paper.inert=phase!=='open'||paperSuppressed;onState({selected:current,phase,zoomed,fallback:false});host.dataset.phase=phase;host.dataset.selected=String(current);}
   function duration(t){return motion.matches?0:t;}
-  function makeTimeline(done){busy=true;host.dataset.animating='true';timeline=gsap.timeline({onUpdate:()=>{dirty=true;},onComplete:()=>{timeline=null;busy=false;dirty=true;host.dataset.animating='false';done?.();if(rebasePending){rebasePending=false;lastSize='';resize();}drain();flush();}});return timeline;}
+  function makeTimeline(done){busy=true;host.dataset.animating='true';timeline=gsap.timeline({onUpdate:()=>{dirty=true;},onComplete:()=>{timeline=null;busy=false;dirty=true;host.dataset.animating='false';done?.();if(rebasePending){rebasePending=false;lastSize='';resize();}drain();flush();}},{wallTime:true});return timeline;}
   function pose(){
     const scale=portrait?viewW*.75/W:Math.min(1.18,viewW/1150);
     return {position:{x:portrait?viewW*.035:110,y:portrait?viewH*.12:85,z:160},rotation:{x:rad(-2),y:0,z:0},scale};
@@ -204,6 +204,8 @@ export function createFolderScene(host,paper,onState,hooks={}){
   canvas.dataset.renderedFrames='0';
   function update(){
     if(presentationHeld||recovery)return;
+    canvas.dataset.animationTime=String(timeline?.totalTime()??0);
+    canvas.dataset.animationPhase=phase;
     if(attached&&current>=0){const r=records[current];r.root.updateMatrixWorld(true);grip.set(0,H/2,12).applyMatrix4(r.root.matrixWorld);rig.x=grip.x;rig.z=grip.z;rig.gripY=grip.y+22;}
     // Wheels stay on the rail. The cable angles toward the attached folder as
     // it comes forward, rather than pulling the trolley away from its track.

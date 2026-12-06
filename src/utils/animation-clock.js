@@ -39,5 +39,6 @@ export const wallClockTo=(target,vars)=>to(target,vars,true);
 export default {
  utils:gsap.utils,
  to,
- timeline:vars=>own(gsap.timeline({...vars,paused:typeof document!=='undefined'})),
+ // Mechanical/UI sequences have duration contracts, not physics integration.
+ timeline:(vars,{wallTime=false}={})=>own(gsap.timeline({...vars,paused:typeof document!=='undefined'}),wallTime),
 };

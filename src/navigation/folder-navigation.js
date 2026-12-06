@@ -1,4 +1,4 @@
-import gsap from '../utils/animation-clock.js';
+import gsap,{wallClockTo} from '../utils/animation-clock.js';
 import {folderIndexForRoute} from '../data/folders.js';
 import {quadTransform} from '../utils/quad-transform.js';
 import {inspectChapter,navigationDiagnostics} from './navigation-diagnostics.js';
@@ -43,7 +43,7 @@ export function createFolderNavigation({scene,root,viewport=root,projectPaper=()
   function phase(state){if(disposed)return;root.dataset.navigationState=state;root.dataset.destination=intent.id;const busy=!['IDLE','FOLDER_PREVIEW','PAGE_ACTIVE'].includes(state);root.setAttribute('aria-busy',String(busy));onPhase(state);diagnostics.record('phase',{state,destination:intent.id,snapshot:diagnostics.snapshot()});root.dispatchEvent(new CustomEvent('archive-navigation',{bubbles:true,detail:{state,destination:intent.id}}));}
   function animate(target,properties,time){
     if(disposed)return Promise.resolve(false);
-    return new Promise(resolve=>{cancelTween=()=>resolve(false);tween=gsap.to(target,{...properties,duration:motion.matches?0:time,ease:'power2.inOut',onComplete(){tween=null;cancelTween=null;resolve(!disposed);}});});
+    return new Promise(resolve=>{cancelTween=()=>resolve(false);tween=wallClockTo(target,{...properties,duration:motion.matches?0:time,ease:'power2.inOut',onComplete(){tween=null;cancelTween=null;resolve(!disposed);}});});
   }
   function paint(){return new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(!disposed))));}
   function rectQuad(){return [{x:0,y:0},{x:viewport.clientWidth,y:0},{x:viewport.clientWidth,y:viewport.clientHeight},{x:0,y:viewport.clientHeight}];}
