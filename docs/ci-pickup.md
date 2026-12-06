@@ -18,8 +18,9 @@ A deterministic test on the original implementation advances foreground time
 by 2.5 seconds across three ticks: a two-second sequence reaches only 0.3 seconds
 (value 3 instead of 20), reproducing the duration drift independently of GPU speed.
 
-The targeted fix opts folder mechanical timelines and shared-paper UI tweens into
-elapsed foreground time, using the existing sunrise clock policy. Normal frame
+The targeted fix opts folder mechanical timelines into elapsed foreground time,
+using the existing sunrise clock policy. Shared-paper UI tweens retain their
+existing bounded stall-smoothing contract. Normal frame
 timing, easing, models and endpoints are unchanged. Hidden tabs still suspend;
 visibility changes reset the clock. Pickup state now exposes actual timeline
 progress to the existing deadline guard, and canvas diagnostics retain its phase
@@ -32,3 +33,13 @@ module to exercise the application's ticker, rather than a second ticker instanc
 Existing smoke, folder navigation and WebKit chapter-entry checks cover normal
 interaction, reversal and visible content. Remote Linux CI remains the authority
 for confirming the patched runner behavior; local tests are Windows emulation.
+
+Follow-up Linux run 47640105170 passed the entire smoke and folder suites, proving
+the pickup deadline was resolved. It caught a real continuity regression: a sparse
+elapsed-time tick could skip the partially opened cover entirely. The clock now
+retains an explicit printed-interior presentation landmark during opening.
+Shared-paper transitions retain their existing intermediate-frame smoothing.
+These require a meaningful frame,
+not a delay or a larger timeout; subsequent ticks continue elapsed-time progress.
+The sparse real-WebGL test now asserts an actually visible intermediate cover
+pose, and the unit test verifies both directions of the paper transition.

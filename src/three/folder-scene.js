@@ -95,7 +95,7 @@ export function createFolderScene(host,paper,onState,hooks={}){
   function whenSettled(){if(recovery)return recovery.whenSettled();return disposed?Promise.resolve(false):fontsReady&&!busy&&pending===current&&restorePending===null?Promise.resolve(true):new Promise(resolve=>waiters.add(resolve));}
   function notify(){if(disposed)return;dirty=true;paper.inert=phase!=='open'||paperSuppressed;onState({selected:current,phase,zoomed,fallback:false});host.dataset.phase=phase;host.dataset.selected=String(current);}
   function duration(t){return motion.matches?0:t;}
-  function makeTimeline(done){busy=true;host.dataset.animating='true';timeline=gsap.timeline({onUpdate:()=>{dirty=true;},onComplete:()=>{timeline=null;busy=false;dirty=true;host.dataset.animating='false';done?.();if(rebasePending){rebasePending=false;lastSize='';resize();}drain();flush();}},{wallTime:true});return timeline;}
+  function makeTimeline(done){busy=true;host.dataset.animating='true';timeline=gsap.timeline({onUpdate:()=>{dirty=true;},onComplete:()=>{timeline=null;busy=false;dirty=true;host.dataset.animating='false';done?.();if(rebasePending){rebasePending=false;lastSize='';resize();}drain();flush();}},{wallTime:true,checkpoints:['opening-ink']});return timeline;}
   function pose(){
     const scale=portrait?viewW*.75/W:Math.min(1.18,viewW/1150);
     return {position:{x:portrait?viewW*.035:110,y:portrait?viewH*.12:85,z:160},rotation:{x:rad(-2),y:0,z:0},scale};
@@ -179,6 +179,7 @@ export function createFolderScene(host,paper,onState,hooks={}){
     tl.to(record.root.rotation,{x:lastPose.rotation.x,y:lastPose.rotation.y,z:rad(3),duration:duration(.55),ease:'power2.inOut'},'hoist');
     tl.to(record.root.rotation,{z:0,duration:duration(.46),ease:'sine.inOut'},`hoist+=${duration(.55)}`);
     tl.call(()=>hooks.step?.('OPENING'),[],`hoist+=${duration(.6)}`);tl.to(record.hinge.rotation,{y:-rad(portrait?108:145),duration:duration(.42),ease:'power2.inOut'},`hoist+=${duration(.6)}`);
+    tl.addLabel('opening-ink',`hoist+=${duration(.78)}`);
   }
   function putBack(){
     if(current<0)return;const wasZoomed=zoomed;phase='returning';zoomed=false;notify();const record=records[current];

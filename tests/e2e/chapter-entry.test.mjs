@@ -51,9 +51,18 @@ try{
  await painted('h1','2nd Year');await painted('.editorial-intro',chapterDesigns['year-2'].intro);await oldStack.evaluate(el=>el.remove());await home();
  // Drop only the morph's completion by pausing its real GSAP tween. The
  // foreground liveness deadline must terminate the wait and keep the chapter.
- await page.evaluate(async()=>{const clock=(await import('/src/utils/animation-clock.js')).default,original=clock.to;window.restoreEntryClock=()=>{clock.to=original;};clock.to=(target,vars,...rest)=>{const tween=original(target,vars,...rest);if(Object.hasOwn(vars,'progress'))tween.paused(true);return tween;};});
+ await page.evaluate(async()=>{
+  // Vite may retain a timestamped dependency after local hot updates. Intercept
+  // the controller's actual clock instance, not a second unversioned module.
+  const source=await (await fetch('/src/navigation/folder-navigation.js')).text();
+  const url=source.match(/import gsap from ["']([^"']+)["']/)[1];
+  const clock=(await import(url)).default,original=clock.to;
+  window.entryClockPaused=false;window.restoreEntryClock=()=>{clock.to=original;};
+  clock.to=(target,vars,...rest)=>{const tween=original(target,vars,...rest);if(Object.hasOwn(vars,'progress')){tween.paused(true);window.entryClockPaused=true;}return tween;};
+ });
  await preview('2ND YEAR');await view();await painted('h1','2nd Year');await painted('.editorial-intro',chapterDesigns['year-2'].intro);
  assert.equal(await page.locator('.folder-navigation').getAttribute('data-transition-recovery'),'NavigationDeadline');
+ assert(await page.evaluate(()=>entryClockPaused),'Recovery fixture must pause the actual controller tween');
  await page.evaluate(()=>window.restoreEntryClock());
  // Diagnostics are local and usable on a phone without opening DevTools.
  const panel=page.locator('[data-memoir-diagnostics]');await panel.locator('summary').click();

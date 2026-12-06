@@ -12,15 +12,22 @@ function tick(){
   // Bound a stall to 100 ms without stretching an entire mechanical sequence
   // past interaction deadlines on software renderers with sparse frames.
   const delta=item.wallTime?elapsed:Math.min(elapsed,.1);
-  animation.totalTime(Math.min(duration,animation.totalTime()+delta*animation.timeScale()),false);
+  const previous=animation.totalTime();let next=Math.min(duration,previous+delta*animation.timeScale());
+  // Retain meaningful presentation poses even when one sparse tick crosses
+  // most of a sequence. Other elapsed time is never reduced to frame counts.
+  for(const mark of item.checkpoints){
+   const point=typeof mark==='string'?animation.labels?.[mark]:mark*duration;
+   if(Number.isFinite(point)&&point>previous+1e-6&&point<next)next=point;
+  }
+  animation.totalTime(next,false);
   if(animation.totalTime()>=duration)active.delete(item);
  }
  if(!active.size&&listening){gsap.ticker.remove(tick);listening=false;}
 }
 if(typeof document!=='undefined')document.addEventListener('visibilitychange',()=>{const now=performance.now();for(const item of active)item.previous=now;});
-function own(animation,wallTime=false){
+function own(animation,wallTime=false,checkpoints=[]){
  if(typeof document==='undefined')return animation;
- const item={animation,wallTime,paused:false,previous:performance.now()};
+ const item={animation,wallTime,checkpoints,paused:false,previous:performance.now()};
  // Park GSAP's root-clock advancement; public pause/play and seeking remain usable.
  animation.pause();
  animation.paused=function(value){if(!arguments.length)return item.paused;item.paused=Boolean(value);return animation;};
@@ -30,15 +37,15 @@ function own(animation,wallTime=false){
  if(!listening){listening=true;gsap.ticker.add(tick);}
  return animation;
 }
-function to(target,vars,wallTime=false){
+function to(target,vars,wallTime=false,checkpoints=[]){
  // Preserve GSAP's synchronous zero-duration contract for reduced motion.
  if(vars.duration===0)return gsap.to(target,vars);
- return own(gsap.to(target,{...vars,paused:typeof document!=='undefined'}),wallTime);
+ return own(gsap.to(target,{...vars,paused:typeof document!=='undefined'}),wallTime,checkpoints);
 }
 export const wallClockTo=(target,vars)=>to(target,vars,true);
 export default {
  utils:gsap.utils,
  to,
  // Mechanical/UI sequences have duration contracts, not physics integration.
- timeline:(vars,{wallTime=false}={})=>own(gsap.timeline({...vars,paused:typeof document!=='undefined'}),wallTime),
+ timeline:(vars,{wallTime=false,checkpoints=[]}={})=>own(gsap.timeline({...vars,paused:typeof document!=='undefined'}),wallTime,checkpoints),
 };
