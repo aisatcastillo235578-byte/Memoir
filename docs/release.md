@@ -88,7 +88,7 @@ in to Vercel to open the test URL. Automation cookies are private ignored files.
 
 The initial staged Production deployment is the exact `fec30d5` build. The
 corrected staged Production and Preview contain that build plus the routing fix.
-The release also updates tab/social titles to `MEMOIR | My ComSci Journey` and
+The release also updates tab/social titles to `MEMOIR | My Comscie Journey` and
 the description to Computer Science, preserving the welcome screen wording.
 Do not promote the staged build: Production's configured `APP_ORIGIN` intentionally
 rejects writes from its unique deployment URL. Use Preview for end-to-end testing
@@ -107,6 +107,24 @@ Temporary records were deleted and baseline database counts restored. Deployed
 headers, private paths, anonymous authorization and cross-origin rejection passed;
 the full live Chromium 3D smoke reported zero errors. All 10 unit suites passed.
 Real iPhone Safari/Messenger verification remains the owner's release gate.
+
+### CI execution budget
+
+Run #21 on `cf19b2c` passed security, unit, backend, build and production browser
+checks, then hit the existing 30-minute job limit during chapter-entry checks.
+Seventeen E2E files had completed; chapter-entry screenshots continued passing
+until cancellation at 13:41:50 UTC. This was aggregate execution time, not a
+reported assertion failure. The earlier run #20 completed all 21 files.
+
+The security/build job retains every security check. After it succeeds, three isolated
+Linux runners each execute seven of the original 21 E2E files, sequentially per
+runner. `E2E_SHARD=1/3`, `2/3`, or `3/3` selects non-overlapping groups. The unit
+coverage check verifies their exact union and rejects invalid or empty groups.
+`npm run test:e2e` without that variable still runs the entire original suite.
+No per-test or job timeout was increased. Matrix fail-fast is disabled so every
+group can finish and retain its own failure diagnostics. The final `audit` check
+keeps the original required-check name and succeeds only when security and all
+three interaction groups pass; a failed, cancelled or skipped group fails it.
 
 ## Rollback
 
