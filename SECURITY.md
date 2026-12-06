@@ -1,6 +1,6 @@
 # Security policy
 
-MEMOIR is a static public portfolio. Its published bundle, models, images, chapter copy and client-side configuration are public. There is no authentication service, database, API proxy or session system.
+MEMOIR has a public portfolio and a private same-origin Node/SQLite administrator service. Published snapshots and referenced images are public; drafts, sessions, credentials, and unused uploads remain private. There is no public account registration.
 
 ## Reporting a concern
 
@@ -25,10 +25,10 @@ If a real credential is found, stop publishing, revoke/rotate it through its pro
 
 ## Production hosting contract
 
-Deploy **only `dist/`** over HTTPS. `config/security-headers.js` is the policy source; the build emits `dist/_headers` for hosts that support that file, including Netlify and Cloudflare Pages. Other hosts must translate the same policy into their response-header configuration. GitHub Pages alone does not apply this `_headers` format; use a header-capable hosting/CDN layer when HTTP header controls are required.
+Deploy the Node application with its built `dist/`, runtime dependencies, and a private persistent volume behind HTTPS. Static-only hosting cannot provide the administrator service. Never expose storage or server source as static assets. `config/security-headers.js` is the policy source; the build emits `dist/_headers` for hosts that support that file, including Netlify and Cloudflare Pages. Other hosts must translate the same policy into their response-header configuration. GitHub Pages alone does not apply this `_headers` format; use a header-capable hosting/CDN layer when HTTP header controls are required.
 
 The build also injects a CSP meta tag as a portable baseline. Meta CSP cannot enforce `frame-ancestors`; it does not replace the HTTP headers. Required production response controls are CSP, HSTS (`max-age=31536000` on HTTPS), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, Referrer-Policy, Permissions-Policy and Cross-Origin-Opener-Policy. Configure HTTP-to-HTTPS redirection at the host. Do not add HSTS preload or subdomain coverage without reviewing domain ownership.
 
 Inline JavaScript, eval, frames, objects and form submissions are blocked. CSS3DRenderer/GSAP need runtime inline styles. Existing font subsets use data URLs and GLB textures use blob URLs, so these are allowed only in their relevant resource directives. HTTPS content images remain allowed; review new external image hosts for privacy. External fetch/API connections are blocked. Add any future API origin through an explicit review, never a wildcard proxy.
 
-Production source maps are disabled. No credentials are needed in hosting environment settings. If a backend is introduced later, design its authentication, authorization, validation, quotas, timeouts, rate limits, CORS and cookie/CSRF controls separately; a static-site CSP does not implement those controls.
+Production source maps are disabled. Provision the single administrator through the local hidden-password CLI. See docs/admin.md for origin settings, persistent storage, backup/recovery, session limits, hashing, uploads, and production cookies. Run `npm run test:server` and `npm run test:admin` alongside the existing checks. A static-site CSP does not replace server controls.

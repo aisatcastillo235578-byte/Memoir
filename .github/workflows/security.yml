@@ -24,6 +24,7 @@ jobs:
       - run: npm run security:repository
       - run: npm audit --audit-level=low
       - run: npm run test:unit
+      - run: npm run test:server
       - run: npm run build
       - run: npm run security:scan
       - name: Install matching headless Chromium

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import gsap from 'gsap';
+import {wallClockTo} from '../utils/animation-clock.js';
 
 const DURATION = 4;
 const PALETTE = {
@@ -181,7 +181,9 @@ export function createSceneTheme({city, room, glass, renderer, onUpdate = () => 
         sun.visible=roomSun.visible=visible;
         for(const scene of [city,room,glass]){
           if(disposed)return;
-          await renderer.compileAsync(scene,camera);
+          if(renderer.compileAsync)await renderer.compileAsync(scene,camera);
+          else renderer.compile(scene,camera);
+          await new Promise(resolve=>requestAnimationFrame(resolve));
         }
       }
     },
@@ -190,7 +192,7 @@ export function createSceneTheme({city, room, glass, renderer, onUpdate = () => 
       tween?.kill();
       const progress=mode==='day'?1:0;
       if(immediate || state.progress===progress){state.progress=progress;apply();return;}
-      tween=gsap.to(state,{progress,duration:DURATION*Math.abs(progress-state.progress),ease:'none',onUpdate:apply});
+      tween=wallClockTo(state,{progress,duration:DURATION*Math.abs(progress-state.progress),ease:'none',onUpdate:apply});
     },
     dispose(){disposed=true;tween?.kill();sun.removeFromParent();sun.target.removeFromParent();roomSun.removeFromParent();sun.shadow.dispose();},
   };

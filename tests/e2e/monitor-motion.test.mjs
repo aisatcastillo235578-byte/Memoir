@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {launchBrowser,newPage,screenshot,failureScreenshot} from '../helpers/browser.mjs';
+const base=process.env.TEST_BASE_URL||'http://127.0.0.1:5173';
+const browser=await launchBrowser();
+let page;
+try{
+ page=await newPage(browser,{viewport:{width:390,height:844}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/__monitor-motion',r=>r.fulfill({contentType:'text/html',body:'<style>body{margin:0}.app{position:relative;width:100vw;height:100vh}.world{position:absolute;inset:0}.reader{position:absolute;inset:0;background:#f6ede1}</style><div class="app"><div class="world"></div></div>'}));
+ await page.goto(base+'/__monitor-motion');
+ const geometry=await page.evaluate(async()=>{
+  const THREE=await import('/node_modules/.vite/deps/three.js'),{default:gsap}=await import('/node_modules/.vite/deps/gsap.js');
+  const {createMonitorSurface}=await import('/src/three/monitor-surface.js');await import('/src/styles/monitor.css');
+  const host=document.querySelector('.world'),element=document.createElement('div');element.className='monitor-surface';element.innerHTML='<article class="reader"><button>The same live page</button></article>';
+  const api=createMonitorSurface({host,element,size:new THREE.Vector3(4,2,0),position:new THREE.Vector3()});
+  const camera=new THREE.PerspectiveCamera(35,390/844,.03,250);camera.position.set(.5,.2,16);camera.lookAt(0,0,0);camera.updateProjectionMatrix();api.resize(390,844);api.render(camera);
+  const rect=()=>{const r=element.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};};
+  element.querySelector('button').focus();
+  const physical=rect(),enter=gsap.timeline({paused:true});api.animate(enter,true,.55);enter.time(.000001);const handoff=rect();enter.time(.275);const middle=rect();enter.time(.55);const full=rect();
+  const exit=gsap.timeline({paused:true});api.animate(exit,false,.45);exit.time(.000001);const reverseHandoff=rect();exit.time(.225);const reverseMiddle=rect();exit.time(.45);const restored=rect();
+  const interrupted=gsap.timeline({paused:true});api.animate(interrupted,true,.55);interrupted.time(.275);const beforeCancel=rect();interrupted.kill();
+  const reverse=gsap.timeline({paused:true});api.animate(reverse,false,.45);reverse.time(.000001);const afterCancel=rect();reverse.time(.45);
+  const result={physical,handoff,middle,full,reverseHandoff,reverseMiddle,restored,beforeCancel,afterCancel,samePage:element.firstChild.textContent==='The same live page',focused:document.activeElement===element.querySelector('button'),attached:!!element.closest('.monitor-projection'),floating:element.classList.contains('monitor-transfer')};api.dispose();return result;
+ });
+ const near=(a,b)=>Object.keys(a).every(key=>Math.abs(a[key]-b[key])<1);
+ assert(near(geometry.physical,geometry.handoff),'Entering the shared layer must preserve its projected bounds');
+ assert(near(geometry.full,geometry.reverseHandoff),'Reverse handoff must preserve full-screen bounds');
+ assert(near(geometry.physical,geometry.restored),'Return must exactly restore the projected screen');
+ assert(near(geometry.beforeCancel,geometry.afterCancel),'Interruptions must resume from the visible geometry');
+ assert(geometry.middle.height>geometry.physical.height&&geometry.middle.height<geometry.full.height);
+ assert(near(geometry.full,{x:8,y:8,width:374,height:828}));assert(geometry.samePage&&geometry.focused&&geometry.attached&&!geometry.floating);
+
+ // The actual app: approach, shared expansion, reverse, and live reduced motion.
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto(base);
+ await page.getByRole('button',{name:'Get Started',exact:true}).click({timeout:120000});
+ for(let i=0;i<9;i++)await page.getByRole('button',{name:'Please scroll',exact:true}).click();
+ await page.locator('.room-landing').waitFor();
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ await page.evaluate(()=>{window.motionBody=document.querySelector('.reader .article-body');window.motionCanvas=document.querySelector('.archive-canvas');window.roomCamera=document.querySelector('.world>canvas').dataset.cameraPosition;});
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ await page.getByRole('button',{name:'Open monitor',exact:true}).click();
+ await page.waitForFunction(()=>Number(document.querySelector('.monitor-surface')?.dataset.monitorExpansion)>0,undefined,{timeout:30000});
+ const centered=await page.locator('.world>canvas').evaluate(c=>{const p=c.dataset.cameraPosition.split(',').map(Number),t=c.dataset.cameraTarget.split(',').map(Number);return Math.abs(p[0]-t[0])<.002&&Math.abs(p[1]-t[1])<.002;});assert(centered,'Center the monitor before expanding its page');
+ await screenshot(page,{path:'artifacts/live-monitor/entry-handoff.png'},{paintFrames:false});
+ await page.waitForFunction(()=>document.querySelector('.monitor-overlay')&&document.querySelector('.monitor-surface')?.getAttribute('aria-busy')==='false');
+ assert(await page.evaluate(()=>motionBody===document.querySelector('.reader .article-body')&&motionCanvas===document.querySelector('.archive-canvas')));
+ await screenshot(page,{path:'artifacts/live-monitor/entered-mobile.png'});
+ await page.getByRole('button',{name:'Room',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.monitor-travelling'));
+ await page.locator('.room-landing').waitFor({timeout:30000});
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ assert.equal(await page.locator('.monitor-transfer').count(),0);
+ assert.equal(await page.locator('.world>canvas').getAttribute('data-camera-position'),await page.evaluate(()=>roomCamera));
+ await page.getByRole('button',{name:'Open monitor',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelector('.monitor-travelling'));
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.waitForFunction(()=>document.querySelector('.monitor-overlay')&&document.querySelector('.monitor-surface')?.getAttribute('aria-busy')==='false');
+ await page.getByRole('button',{name:'Room',exact:true}).click();await page.locator('.room-landing').waitFor();
+ assert.deepEqual(errors,[]);
+ console.log('PASS: exact shared-element handoffs, interrupted geometry, centered mobile approach, same live page/canvas, full reverse, exact room restoration, live reduced motion');
+}catch(error){if(page)await failureScreenshot(page,'artifacts/live-monitor/motion-failure.png');throw error;}finally{await browser.close();}

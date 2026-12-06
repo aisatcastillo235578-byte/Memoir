@@ -53,7 +53,7 @@ try{
  if(!first||await camera()!==first)throw Error(`Room camera moved after dragging or scrolling: ${first} -> ${await camera()}`);
  if(await page.locator('.app.reader-open').count())throw Error('Drag unexpectedly focused the monitor');
  const archive=page.locator('.folder-hero');await archive.waitFor();
- if(await archive.locator('.archive-keyboard button').count()!==6)throw Error('Home archive must have six folders');
+ if(await archive.locator('.archive-keyboard button').count()!==7)throw Error('Home archive must have seven folders, including Contact Me');
  await screenshot(page,{path:'artifacts/smoke/website-monitor-outside.png'});
  await page.getByRole('button',{name:'Open monitor',exact:true}).click();
  if(!await page.locator('.reader').isVisible())throw Error('The live monitor disappeared during the approach');
@@ -98,7 +98,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation').dataset.destination==='about',undefined,{timeout:45000});
  await paint(page);
  await screenshot(page,{path:'artifacts/smoke/website-about.png'});
- await page.locator('.journey-page').getByRole('button',{name:'Zoom Out',exact:true}).click();
+ await page.locator('.journey-page').getByRole('button',{name:'Return to Home ↗',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation').dataset.navigationState==='IDLE',undefined,{timeout:45000});
  await page.getByRole('button',{name:'Room',exact:true}).click();
  await page.locator('.app.room-landing').waitFor({timeout:15000});
@@ -128,6 +128,6 @@ try{
  // Reloading creates fresh software-WebGL contexts for both scenes.
  await page.waitForFunction(()=>document.querySelector('.world > canvas')?.dataset.daylight==='1.000',undefined,{timeout:120000});
  if(await page.locator('.app').getAttribute('data-theme')!=='day')throw Error('Day mode preference was not restored');
- console.log(JSON.stringify({checked:['welcome','Get Started','scroll-controlled intro','intro stays still','intro hover rotation','reverse scroll','room','fixed room after drag and wheel','monitor opens Home','six 3D Home folders','folder opening','View Folder and Zoom Out','explicit chapter selection','full view zoom','Escape restores monitor','chapter reader','search removed','portfolio removed','About page','day/night lighting','saved theme','back to room','mobile reading mode'],errors}));
+ console.log(JSON.stringify({checked:['welcome','Get Started','scroll-controlled intro','intro stays still','intro hover rotation','reverse scroll','room','fixed room after drag and wheel','monitor opens Home','seven 3D Home folders','folder opening','View Folder and Zoom Out','explicit chapter selection','full view zoom','Escape restores monitor','chapter reader','search removed','portfolio removed','About page','day/night lighting','saved theme','back to room','mobile reading mode'],errors}));
  if(errors.length)process.exitCode=1;
 }catch(error){const failed=browser.contexts()[0]?.pages()[0];if(failed){console.log('Failure diagnostics:',await failed.evaluate(()=>({app:document.querySelector('.app')?.className,scene:document.querySelector('.world>canvas')?.dataset,navigation:document.querySelector('.folder-navigation')?.dataset})));await failureScreenshot(failed,'artifacts/smoke/failure.png');}throw error;}finally{await browser.close();}

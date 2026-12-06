@@ -35,7 +35,9 @@ try{
  await page.waitForFunction(()=>document.querySelector('.folder-navigation')?.dataset.navigationState==='FOLDER_PREVIEW');
  await page.getByRole('button',{name:'View Folder',exact:true}).focus();await page.keyboard.press('Enter');
  await page.waitForFunction(()=>document.querySelector('.folder-navigation')?.dataset.navigationState==='PAGE_ACTIVE');
- await page.locator('nav[aria-label="Main navigation"]').getByRole('button',{name:'2nd Year',exact:true}).click();
+ const chapterNavigation=page.locator('nav[aria-label="Main navigation"]');
+ if(!await chapterNavigation.isVisible())await page.getByRole('button',{name:'Menu',exact:true}).click();
+ await chapterNavigation.getByRole('button',{name:'2nd Year',exact:true}).click();
  await page.waitForFunction(()=>document.querySelector('.folder-navigation')?.dataset.navigationState==='PAGE_ACTIVE'&&document.querySelector('.folder-navigation')?.dataset.destination==='year-2');
  await screenshot(page,{path:`${output}/production-desktop.png`});
  await page.setViewportSize({width:390,height:844});assert(await page.locator('.journey-page').evaluate(el=>el.scrollWidth<=el.clientWidth));

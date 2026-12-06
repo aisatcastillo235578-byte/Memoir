@@ -1,0 +1,38 @@
+/* Desktop remains governed by the existing feature styles. */
+@media(max-width:760px){
+ .app{--mobile-bar-size:calc(76px + env(safe-area-inset-top,0px));height:100vh;height:100svh;min-height:100vh;min-height:100svh}
+ .app .topbar{top:env(safe-area-inset-top,0px);left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto!important;max-width:calc(100% - 16px);transform:none!important;gap:8px}
+ .app:is(.reading-mode,.editorial-mode)>.topbar{left:0;right:0;width:100%!important;max-width:100%}
+ .app.editorial-mode .topbar,.app.reading-mode .topbar{padding-top:max(8px,env(safe-area-inset-top));top:0;min-height:var(--mobile-bar-size)}
+ .app.reading-mode .monitor-fallback .home-reader{top:var(--mobile-bar-size)!important;height:calc(100vh - var(--mobile-bar-size))!important;height:calc(100svh - var(--mobile-bar-size))!important}
+ .app .nav.mobile-open{max-height:calc(100svh - 90px - env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain}
+ .app .nav button,.app .reader-toolbar button,.app .view-buttons button,.app .editorial-page button,.app .editorial-anchors a{min-height:44px}
+ .app .view-buttons button{min-width:44px}
+ .app .world canvas{touch-action:pinch-zoom!important}
+ .app .world .archive-stage canvas.archive-canvas{touch-action:pan-y pinch-zoom!important}
+ .app .folder-hero,.app .reader .article-body,.app .monitor-surface{touch-action:pan-y pinch-zoom}
+ .app .monitor-overlay{inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important}
+ .app .reader-toolbar{display:flex;flex-wrap:wrap;gap:8px;padding-inline:12px}
+ .app .reader-brand{min-width:0;overflow-wrap:anywhere}
+ .app .reader-actions{margin-left:auto;flex-wrap:wrap}
+ .app .welcome-glass{max-height:calc(100svh - 64px - env(safe-area-inset-top) - env(safe-area-inset-bottom));overflow:auto}
+ .app .welcome-screen{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:max(40px,env(safe-area-inset-bottom))}
+ .app .journey-page{touch-action:pan-y pinch-zoom;padding-bottom:env(safe-area-inset-bottom)}
+ .app .editorial-page{padding-inline:clamp(16px,5vw,32px);overflow-wrap:anywhere}
+ .app .profile-columns,.app .editorial-gallery{min-width:0}
+ .app .contact-message input,.app .contact-message textarea{font-size:16px}
+ .app .editorial-chapters{flex-wrap:wrap;gap:12px}
+ .admin-shell.admin-shell{min-height:100vh;min-height:100svh;padding-bottom:env(safe-area-inset-bottom)}
+ .admin-shell form input,.admin-shell form textarea,.admin-shell form select{font-size:16px;max-width:100%}
+ .admin-shell .admin-header{padding-top:max(12px,env(safe-area-inset-top));flex-wrap:wrap;gap:12px}
+ .admin-shell .admin-inbox-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));align-items:end}
+}
+@media(max-width:1024px){
+ .mobile-folder-preview .folder-copy.folder-copy--chapter p{font:400 14px/1.55 Manrope,sans-serif!important;max-width:65ch}
+ .world .archive-stage canvas.archive-canvas{touch-action:pan-y pinch-zoom}
+}
+@media(max-width:1024px) and (max-height:600px){
+ .app{height:100vh;height:100svh;min-height:100vh;min-height:100svh}
+ .app .topbar{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+ .app .editorial-page{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+}

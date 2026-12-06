@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {launchBrowser,newPage} from '../helpers/browser.mjs';
+const browser=await launchBrowser();let release;
+const held=new Promise(resolve=>release=resolve),page=await newPage(browser,{viewport:{width:1200,height:800}});
+let contentRequests=0,errors=[];
+page.on('pageerror',error=>errors.push(error.message));
+await page.route(/(?:italianno|inria-serif).*\.woff2(?:\?.*)?$/,async route=>{await held;await route.continue();});
+await page.route('**/api/content',route=>{contentRequests++;return route.fulfill({json:{chapters:{}}});});
+await page.addInitScript(()=>{window.firstWelcomeFonts=null;function sample(){const title=document.querySelector('.figma-welcome-title');if(title&&getComputedStyle(title).visibility==='visible'&&firstWelcomeFonts===null)firstWelcomeFonts=document.fonts.check('400 96px Italianno')&&document.fonts.check('700 48px "Inria Serif"');requestAnimationFrame(sample);}requestAnimationFrame(sample);});
+try{
+ await page.goto(process.env.TEST_BASE_URL||'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+ await page.locator('.figma-welcome-title').waitFor({state:'attached'});
+ assert.equal(await page.locator('.figma-welcome-title').evaluate(el=>getComputedStyle(el).visibility),'hidden');
+ assert(await page.getByRole('button',{name:'Get Started',exact:true}).isDisabled());
+ assert(await page.locator('.welcome-loading').isVisible());assert.equal(contentRequests,0);
+ release();
+ await page.waitForFunction(()=>document.querySelector('.get-started')?.disabled===false,undefined,{timeout:120000});
+ assert.equal(await page.evaluate(()=>document.querySelector('.figma-welcome').dataset.fonts),'ready');
+ await page.waitForFunction(()=>window.firstWelcomeFonts!==null);assert.equal(await page.evaluate(()=>firstWelcomeFonts),true);
+ assert.equal(await page.locator('.world>canvas').getAttribute('data-ready'),'true');
+ assert(Number(await page.locator('.world>canvas').getAttribute('data-rendered-frames'))>=2);
+ assert.equal(contentRequests,0,'Supabase must not be a welcome-startup dependency');
+ const content=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/content');
+ await page.getByRole('button',{name:'Get Started',exact:true}).click();
+ await page.waitForFunction(()=>!!document.querySelector('.folder-hero'));
+ await content;
+ assert.equal(contentRequests,1,'Archive prefetch begins after the journey starts');
+ assert.deepEqual(errors,[]);
+ console.log('PASS: held critical fonts never reveal fallback typography, responsive loader, warmed first frames before readiness, deferred archive/content initialization');
+}finally{release();await browser.close();}

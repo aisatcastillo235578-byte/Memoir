@@ -10,6 +10,10 @@ const fake='gh'+'p_'+'A'.repeat(36),result=scanText('line one\n'+fake,'fixture')
 assert.deepEqual(result,[{file:'fixture',rule:'github-token',line:2}]);assert(!JSON.stringify(result).includes(fake));
 assert(scanText('-----BEGIN '+'PRIVATE KEY-----','fixture').length);
 for(const file of ['.env','.env.production','private/key.pem','data.sql','.npmrc'])assert(sensitivePath(file));
+assert(!sensitivePath('supabase/migrations/20261205133323_archive.sql'));
+assert(sensitivePath('supabase/migrations/private-dump.sql'));
+assert(scanText('sb_'+'secret_'+'x'.repeat(24),'fixture.txt').some(f=>f.rule==='supabase-secret'));
+assert(!scanText('sb_'+'publishable_'+'x'.repeat(24),'fixture.txt').length);
 assert(!sensitivePath('.env.example'));assert(!sensitivePath('src/App.jsx'));
 assert(contentSecurityPolicy.includes("script-src 'self'"));assert(!contentSecurityPolicy.includes('unsafe-eval'));
 assert(contentSecurityPolicy.includes("frame-ancestors 'none'"));assert(!metaPolicy.includes('frame-ancestors'));
