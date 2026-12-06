@@ -125,6 +125,9 @@ No per-test or job timeout was increased. Matrix fail-fast is disabled so every
 group can finish and retain its own failure diagnostics. The final `audit` check
 keeps the original required-check name and succeeds only when security and all
 three interaction groups pass; a failed, cancelled or skipped group fails it.
+Each isolated interaction runner builds its own static output before testing:
+the admin browser harness serves `dist/`, which is not shared from the security
+job. A missing build now fails with an explicit prerequisite error.
 
 ## Rollback
 

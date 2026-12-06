@@ -59,6 +59,8 @@ jobs:
         with:
           node-version: '24'
       - run: npm ci --ignore-scripts
+      - name: Build static files for isolated test servers
+        run: npm run build
       - name: Install matching headless Chromium
         run: node node_modules/playwright-core/cli.js install --with-deps chromium --only-shell
       - name: Existing interaction checks

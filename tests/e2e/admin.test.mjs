@@ -9,6 +9,7 @@ import {startServer} from '../../server/index.mjs';
 import {createAdmin} from '../../server/auth.mjs';
 import {launchBrowser,newPage,screenshot} from '../helpers/browser.mjs';
 
+await assert.doesNotReject(fs.access(new URL('../../dist/index.html',import.meta.url)),'Run npm run build before admin browser checks');
 const directory=await fs.mkdtemp(path.join(os.tmpdir(),'memoir-admin-browser-'));
 let base='',browser;const runtime=startServer({port:0,directory,origin:()=>base}),email='browser@example.test',password=randomBytes(24).toString('base64url');
 const errors=[];
