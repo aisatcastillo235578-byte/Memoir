@@ -46,11 +46,15 @@ history and built-output scans must independently show no exposed credentials.
 
 The `melvs-dev/memoir` project is now created and linked locally. Its six
 Supabase/Resend Preview variables were configured privately; server values are
-stored as secrets. No deployment has been created during this verification batch.
+stored as secrets. Production also has these six variables and the exact
+`APP_ORIGIN`; privileged values remain server-only.
 
 1. Authenticate privately with `npx vercel login`; never paste a token into chat.
 2. Use the free Hobby plan. Connect this repository only after reviewing whether
-   Git integration would automatically deploy production. Create a Preview first.
+   Git integration would automatically deploy production. On a new project,
+   Vercel requires the first deployment to target Production. With explicit
+   approval, use `vercel deploy --prod --skip-domain --yes` to bootstrap without
+   promoting the public domain, then `vercel deploy --environment preview --yes`.
 3. Use Node 24, `npm run build`, output `dist`, and the existing `vercel.json`.
 4. Configure the two public identifiers `VITE_SUPABASE_URL` and
    `VITE_SUPABASE_PUBLISHABLE_KEY` in Preview and Production.
@@ -73,6 +77,36 @@ The serverless media route redirects to authorized signed URLs; uploads retain
 the existing 3 MiB cap. Durable sessions/content/rate limits reside in Supabase,
 not the Vercel filesystem. `.vercelignore` excludes private local state and test
 artifacts while retaining server modules required by API functions.
+
+Vite deployments need the explicit `/api/:path*` rewrite to `/api/[...path]`.
+The filename alone matched `/api/content` but nested admin and contact challenge
+paths returned Vercel `NOT_FOUND` on the first deployed release. The media alias
+targets that same function directly. Preserve these rewrites and verify nested
+routes against a real deployment; the local Vite middleware does not reproduce
+Vercel's file routing. Deployment Protection stays enabled; the owner must sign
+in to Vercel to open the test URL. Automation cookies are private ignored files.
+
+The initial staged Production deployment is the exact `fec30d5` build. The
+corrected staged Production and Preview contain that build plus the routing fix.
+The release also updates tab/social titles to `MEMOIR | My ComSci Journey` and
+the description to Computer Science, preserving the welcome screen wording.
+Do not promote the staged build: Production's configured `APP_ORIGIN` intentionally
+rejects writes from its unique deployment URL. Use Preview for end-to-end testing
+until the final production domain is approved. Keep PR #4 unmerged and do not
+create the release tag until the owner's real iPhone checks pass.
+
+Verified test URL: https://memoir-939wilq27-melvs-dev.vercel.app (protected Preview).
+The corrected staged Production URL is
+https://memoir-eekq2v6he-melvs-dev.vercel.app; its API was checked separately using
+the configured production Origin header, not by relaxing browser origin checks.
+Both Vercel builds passed. Actual Preview login/logout, private image loading,
+public pages at 1440/390 widths, temporary project draft/publish/upload/gallery/
+reflection/unpublish, Contact persistence and inbox controls, and Gmail receipt
+passed. Production API authentication and a separate Gmail notification passed.
+Temporary records were deleted and baseline database counts restored. Deployed
+headers, private paths, anonymous authorization and cross-origin rejection passed;
+the full live Chromium 3D smoke reported zero errors. All 10 unit suites passed.
+Real iPhone Safari/Messenger verification remains the owner's release gate.
 
 ## Rollback
 

@@ -9,8 +9,12 @@
   },
   "rewrites": [
     {
+      "source": "/api/:path*",
+      "destination": "/api/[...path]"
+    },
+    {
       "source": "/media/:id",
-      "destination": "/api/media/:id"
+      "destination": "/api/[...path]"
     },
     {
       "source": "/admin/:path*",

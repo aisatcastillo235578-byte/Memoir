@@ -30,7 +30,11 @@ for(const m of history.migrations){
  assert.equal(createHash('sha256').update(fs.readFileSync('supabase/migrations/'+m.file)).digest('hex'),m.sha256,'Reconciled SQL must remain byte-identical');
 }
 const headers=Object.fromEntries(vercel.headers[0].headers.map(h=>[h.key,h.value]));assert.deepEqual(headers,productionHeaders);
-assert(vercel.rewrites.some(r=>r.source==='/media/:id'&&r.destination==='/api/media/:id'));
+// Vite's Vercel function routing needs an explicit wildcard rewrite for nested
+// endpoints. The Next.js-style filename alone only matched one path segment.
+const apiRewrite=vercel.rewrites.find(r=>r.source==='/api/:path*');
+assert.equal(apiRewrite?.destination,'/api/[...path]');
+assert(vercel.rewrites.some(r=>r.source==='/media/:id'&&r.destination===apiRewrite.destination));
 assert(vercel.rewrites.some(r=>r.source==='/admin/:path*'));
 assert(vercel.rewrites.some(r=>r.source.includes('year-1')));
 console.log('PASS: exact public environment allowlist, no privileged client configuration, Vercel headers and media/admin/chapter rewrites');
