@@ -1,6 +1,22 @@
 .world canvas { position: relative; z-index: 1; }
 .monitor-projection { z-index: 0; }
 .monitor-surface { pointer-events: auto; }
+.monitor-surface::after {
+  position: absolute; inset: 0; border-radius: 3px; content: "";
+  box-shadow: 0 0 0 1px rgb(179 205 255 / 28%), 0 0 18px 3px rgb(126 169 255 / 42%);
+  opacity: 0; pointer-events: none; transition: opacity .24s ease-out;
+}
+.monitor-surface.monitor-hover { cursor: pointer; }
+.monitor-surface.monitor-hover::after { opacity: 1; }
+.room-landing .monitor-surface:focus-within::after{opacity:.65}
+.monitor-travelling .persistent-archive{pointer-events:none}
+.monitor-travelling .reader-toolbar{cursor:progress}
+.monitor-transfer{position:absolute!important;inset:auto!important;left:0!important;top:0!important;width:var(--monitor-width)!important;height:var(--monitor-height)!important;transform:var(--monitor-transform)!important;transform-origin:0 0!important;z-index:16;backface-visibility:visible!important}
+.monitor-transfer .reader{border-radius:var(--monitor-radius,3px)!important}
+.monitor-transfer .reader-toolbar{min-height:52px}
+@media (prefers-reduced-motion: reduce) {
+  .monitor-surface::after { transition: none; }
+}
 .monitor-surface:not(.monitor-fallback) .reader {
   position: absolute !important; inset: 0 !important;
   width: 100% !important; height: 100% !important;
@@ -42,3 +58,32 @@
 .reader-toolbar .reader-back { justify-self: start; }
 .reader-toolbar .reader-brand { justify-self: center; }
 .reader-actions { justify-self: end; }
+/* Keep projected controls below the header without moving the 3D monitor. */
+.monitor-surface:not(.monitor-fallback):not(.monitor-overlay) .reader-toolbar {
+  padding-top: calc(11px + var(--toolbar-clearance, 0px));
+}
+
+/* Expanded mobile archive: the same live folder scene leaves the tiny monitor. */
+.monitor-overlay{position:absolute!important;inset:8px!important;width:auto!important;height:auto!important;transform:none!important;z-index:16;backface-visibility:visible!important}
+.monitor-overlay .reader.reader-expanded{inset:0!important;width:100%!important;height:100%!important;border-radius:12px;opacity:1}
+.monitor-overlay .reader-toolbar{min-height:52px}
+.monitor-overlay .reader-actions button{min-height:44px}
+.mobile-reading-toggle{display:none}
+.figma-welcome .welcome-ready,.figma-welcome .welcome-loading{font-size:12px;line-height:1.5}
+.recovery-note{position:absolute;z-index:24;left:20px;right:20px;bottom:14px;display:flex;justify-content:center;align-items:center;gap:16px;padding:12px 16px;background:#FCF6E7;color:#25314B;border:1px solid #25314b50;border-radius:12px;font-size:13px;box-shadow:0 6px 24px #1113}
+.recovery-note button{min-height:44px;flex-shrink:0;background:#25314B;color:#FCF6E7;border-radius:24px;padding:10px 18px;font-weight:700}
+.recovery-note button:hover{background:#394765}
+@media(max-width:760px){
+ .nav.mobile-open{gap:4px}
+ .nav button{min-height:44px;padding:10px 12px}
+ .nav .mobile-reading-toggle{display:block;flex-basis:100%;border-top:1px solid var(--glass-edge);border-radius:0;margin-top:4px;text-align:left}
+ .figma-welcome .welcome-glass{scale:1;width:min(92vw,500px)}
+ .theme-toggle,.menu-button{min-height:44px}
+ .recovery-note{left:12px;right:12px;bottom:12px;gap:8px;font-size:12px}
+}
+@media(min-width:761px) and (max-width:1100px){
+ .reading-toggle{display:block;font-size:11px;padding:8px;min-height:44px}
+ .nav button{padding:9px 5px;min-height:44px}
+ .nav-tools{gap:5px}
+ .brand{gap:6px}
+}

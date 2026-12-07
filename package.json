@@ -11,12 +11,27 @@
     "test:unit": "node tests/run.mjs unit",
     "test:archive": "node tests/run.mjs archive",
     "test:camera": "node tests/run.mjs camera",
+    "test:polish": "node tests/e2e/polish.test.mjs",
+    "test:design": "node tests/e2e/figma-design.test.mjs",
     "test:e2e": "node tests/run.mjs e2e",
     "test:all": "node tests/run.mjs all",
     "security:scan": "node scripts/security/scan-secrets.mjs",
     "security:hooks": "node scripts/security/install-hooks.mjs",
     "test:security": "node tests/e2e/security.test.mjs",
-    "security:repository": "node scripts/security/repository-audit.mjs"
+    "security:repository": "node scripts/security/repository-audit.mjs",
+    "start": "node server/index.mjs",
+    "admin:create": "node server/create-admin.mjs",
+    "test:admin": "node tests/server/admin.test.mjs && node tests/e2e/admin.test.mjs",
+    "test:server": "node tests/server/admin.test.mjs && npm run test:supabase",
+    "test:supabase": "node tests/server/supabase.test.mjs && node tests/server/supabase-api.test.mjs && node tests/server/contact.test.mjs && node tests/server/contact-api.test.mjs && node tests/server/release-permissions.test.mjs",
+    "data:backup": "node scripts/migration/backup.mjs",
+    "data:migrate": "node scripts/migration/supabase.mjs",
+    "test:supabase:live": "node scripts/migration/verify-live.mjs",
+    "test:supabase:public": "node --env-file=.env.supabase-setup.local scripts/migration/verify-public.mjs",
+    "test:supabase:hosted": "node --env-file=.env.supabase-setup.local --env-file=.env.supabase-check.local scripts/migration/verify-hosted.mjs --storage-probe",
+    "test:supabase:browser": "node --env-file=.env.supabase-check.local scripts/migration/verify-browser.mjs",
+    "test:contact": "node tests/server/contact.test.mjs && node tests/server/contact-api.test.mjs && node tests/e2e/contact.test.mjs",
+    "test:adaptive": "node tests/run.mjs adaptive"
   },
   "keywords": [],
   "author": "",
@@ -28,14 +43,20 @@
     "@fontsource/instrument-serif": "^5.3.0",
     "@fontsource/italianno": "^5.3.0",
     "@fontsource/manrope": "^5.3.0",
+    "@supabase/supabase-js": "^2.120.0",
     "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "sharp": "0.35.6",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "playwright-core": "^1.65.1",
     "vite": "^6.4.6"
   },
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=24.13.0 <25"
+  }
 }

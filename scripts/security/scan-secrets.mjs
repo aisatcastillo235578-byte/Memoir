@@ -9,6 +9,7 @@ const rules=[
  ['private-key',/-----BEGIN (?:[A-Z ]* )?PRIVATE KEY-----/g],
  ['github-token',/\b(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{50,})\b/g],
  ['aws-access-id',/\b(?:AKIA|ASIA)[A-Z0-9]{16}\b/g],
+ ['supabase-secret',/\bsb_secret_[A-Za-z0-9_-]{16,}\b/g],
  ['provider-key',/\b(?:sk-(?:proj-|ant-)?[A-Za-z0-9_-]{25,}|AIza[A-Za-z0-9_-]{30,}|xox[baprs]-[A-Za-z0-9-]{20,})\b/g],
  ['credential-url',/\b(?:https?|postgres(?:ql)?|mysql|mongodb(?:\+srv)?):\/\/[^\s/:"'<>]+:[^\s/@"'<>]+@/g],
  ['jwt',/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g],
@@ -22,7 +23,12 @@ export function scanText(text,file){
   findings.push({file,rule,line:text.slice(0,match.index).split('\n').length});
  }}return findings;
 }
-export function sensitivePath(file){return /(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|credentials(?:\..*)?|id_(?:rsa|ed25519)|[^/]+\.(?:pem|key|pfx|p12|sql|sqlite3?|db|dump|log))$/i.test(file)&&!file.endsWith('.env.example');}
+export function sensitivePath(file){
+ // Versioned schema migrations are source code, not database dumps. They still
+ // pass through the complete text/secret scan, including in Git history.
+ if(/^supabase\/migrations\/\d+_[a-z0-9_]+\.sql$/.test(file))return false;
+ return /(?:^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|credentials(?:\..*)?|id_(?:rsa|ed25519)|[^/]+\.(?:pem|key|pfx|p12|sql|sqlite3?|db|dump|log))$/i.test(file)&&!file.endsWith('.env.example');
+}
 function textOf(data,file){
  if(file.endsWith('.gz')){try{return zlib.gunzipSync(data).toString('utf8');}catch{return '';}}
  if(file.endsWith('.glb'))return data.subarray(20,20+data.readUInt32LE(12)).toString('utf8');

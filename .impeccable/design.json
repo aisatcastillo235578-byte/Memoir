@@ -1,0 +1,455 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T05:40:32.518Z",
+  "title": "Design System: MEMOIR",
+  "extensions": {
+    "colorMeta": {
+      "terracotta": {
+        "role": "primary",
+        "displayName": "Terracotta",
+        "tonalRamp": [
+          "oklch(15.00% 0.0568 36.88)",
+          "oklch(26.43% 0.0937 36.88)",
+          "oklch(37.86% 0.1233 36.88)",
+          "oklch(49.29% 0.1397 36.88)",
+          "oklch(60.71% 0.1397 36.88)",
+          "oklch(72.14% 0.1233 36.88)",
+          "oklch(83.57% 0.0937 36.88)",
+          "oklch(95.00% 0.0568 36.88)"
+        ]
+      },
+      "archive-ink": {
+        "role": "primary",
+        "displayName": "Archive Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0199 264.77)",
+          "oklch(26.43% 0.0328 264.77)",
+          "oklch(37.86% 0.0432 264.77)",
+          "oklch(49.29% 0.0489 264.77)",
+          "oklch(60.71% 0.0489 264.77)",
+          "oklch(72.14% 0.0432 264.77)",
+          "oklch(83.57% 0.0328 264.77)",
+          "oklch(95.00% 0.0199 264.77)"
+        ]
+      },
+      "editorial-ink": {
+        "role": "primary",
+        "displayName": "Editorial Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0338 267.78)",
+          "oklch(26.43% 0.0557 267.78)",
+          "oklch(37.86% 0.0733 267.78)",
+          "oklch(49.29% 0.0831 267.78)",
+          "oklch(60.71% 0.0831 267.78)",
+          "oklch(72.14% 0.0733 267.78)",
+          "oklch(83.57% 0.0557 267.78)",
+          "oklch(95.00% 0.0338 267.78)"
+        ]
+      },
+      "warm-paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.0075 75.32)",
+          "oklch(26.43% 0.0123 75.32)",
+          "oklch(37.86% 0.0163 75.32)",
+          "oklch(49.29% 0.0184 75.32)",
+          "oklch(60.71% 0.0184 75.32)",
+          "oklch(72.14% 0.0163 75.32)",
+          "oklch(83.57% 0.0123 75.32)",
+          "oklch(95.00% 0.0075 75.32)"
+        ]
+      },
+      "folder-paper": {
+        "role": "neutral",
+        "displayName": "Folder Paper",
+        "tonalRamp": [
+          "oklch(15.00% 0.0083 88.72)",
+          "oklch(26.43% 0.0137 88.72)",
+          "oklch(37.86% 0.0181 88.72)",
+          "oklch(49.29% 0.0205 88.72)",
+          "oklch(60.71% 0.0205 88.72)",
+          "oklch(72.14% 0.0181 88.72)",
+          "oklch(83.57% 0.0137 88.72)",
+          "oklch(95.00% 0.0083 88.72)"
+        ]
+      },
+      "paper-emphasis": {
+        "role": "secondary",
+        "displayName": "Paper Emphasis",
+        "tonalRamp": [
+          "oklch(15.00% 0.0720 36.11)",
+          "oklch(26.43% 0.1188 36.11)",
+          "oklch(37.86% 0.1564 36.11)",
+          "oklch(49.29% 0.1772 36.11)",
+          "oklch(60.71% 0.1772 36.11)",
+          "oklch(72.14% 0.1564 36.11)",
+          "oklch(83.57% 0.1188 36.11)",
+          "oklch(95.00% 0.0720 36.11)"
+        ]
+      },
+      "frosted-blue": {
+        "role": "secondary",
+        "displayName": "Frosted Blue",
+        "tonalRamp": [
+          "oklch(15.00% 0.0226 264.23)",
+          "oklch(26.43% 0.0373 264.23)",
+          "oklch(37.86% 0.0491 264.23)",
+          "oklch(49.29% 0.0557 264.23)",
+          "oklch(60.71% 0.0557 264.23)",
+          "oklch(72.14% 0.0491 264.23)",
+          "oklch(83.57% 0.0373 264.23)",
+          "oklch(95.00% 0.0226 264.23)"
+        ]
+      },
+      "glass-text": {
+        "role": "neutral",
+        "displayName": "Glass Text",
+        "tonalRamp": [
+          "oklch(15.00% 0.0030 260.73)",
+          "oklch(26.43% 0.0049 260.73)",
+          "oklch(37.86% 0.0064 260.73)",
+          "oklch(49.29% 0.0073 260.73)",
+          "oklch(60.71% 0.0073 260.73)",
+          "oklch(72.14% 0.0064 260.73)",
+          "oklch(83.57% 0.0049 260.73)",
+          "oklch(95.00% 0.0030 260.73)"
+        ]
+      },
+      "glass-edge": {
+        "role": "neutral",
+        "displayName": "Glass Edge",
+        "tonalRamp": [
+          "oklch(15.00% 0.0082 254.91)",
+          "oklch(26.43% 0.0135 254.91)",
+          "oklch(37.86% 0.0178 254.91)",
+          "oklch(49.29% 0.0202 254.91)",
+          "oklch(60.71% 0.0202 254.91)",
+          "oklch(72.14% 0.0178 254.91)",
+          "oklch(83.57% 0.0135 254.91)",
+          "oklch(95.00% 0.0082 254.91)"
+        ]
+      },
+      "day-ink": {
+        "role": "neutral",
+        "displayName": "Day Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0243 257.39)",
+          "oklch(26.43% 0.0402 257.39)",
+          "oklch(37.86% 0.0528 257.39)",
+          "oklch(49.29% 0.0599 257.39)",
+          "oklch(60.71% 0.0599 257.39)",
+          "oklch(72.14% 0.0528 257.39)",
+          "oklch(83.57% 0.0402 257.39)",
+          "oklch(95.00% 0.0243 257.39)"
+        ]
+      },
+      "day-blue": {
+        "role": "secondary",
+        "displayName": "Day Blue",
+        "tonalRamp": [
+          "oklch(15.00% 0.0468 259.12)",
+          "oklch(26.43% 0.0772 259.12)",
+          "oklch(37.86% 0.1016 259.12)",
+          "oklch(49.29% 0.1152 259.12)",
+          "oklch(60.71% 0.1152 259.12)",
+          "oklch(72.14% 0.1016 259.12)",
+          "oklch(83.57% 0.0772 259.12)",
+          "oklch(95.00% 0.0468 259.12)"
+        ]
+      },
+      "first-year": {
+        "role": "tertiary",
+        "displayName": "First Year",
+        "tonalRamp": [
+          "oklch(15.00% 0.0530 79.49)",
+          "oklch(26.43% 0.0875 79.49)",
+          "oklch(37.86% 0.1152 79.49)",
+          "oklch(49.29% 0.1306 79.49)",
+          "oklch(60.71% 0.1306 79.49)",
+          "oklch(72.14% 0.1152 79.49)",
+          "oklch(83.57% 0.0875 79.49)",
+          "oklch(95.00% 0.0530 79.49)"
+        ]
+      },
+      "second-year": {
+        "role": "tertiary",
+        "displayName": "Second Year",
+        "tonalRamp": [
+          "oklch(15.00% 0.0287 234.12)",
+          "oklch(26.43% 0.0474 234.12)",
+          "oklch(37.86% 0.0624 234.12)",
+          "oklch(49.29% 0.0707 234.12)",
+          "oklch(60.71% 0.0707 234.12)",
+          "oklch(72.14% 0.0624 234.12)",
+          "oklch(83.57% 0.0474 234.12)",
+          "oklch(95.00% 0.0287 234.12)"
+        ]
+      },
+      "third-year": {
+        "role": "tertiary",
+        "displayName": "Third Year",
+        "tonalRamp": [
+          "oklch(15.00% 0.0300 262.95)",
+          "oklch(26.43% 0.0496 262.95)",
+          "oklch(37.86% 0.0653 262.95)",
+          "oklch(49.29% 0.0740 262.95)",
+          "oklch(60.71% 0.0740 262.95)",
+          "oklch(72.14% 0.0653 262.95)",
+          "oklch(83.57% 0.0496 262.95)",
+          "oklch(95.00% 0.0300 262.95)"
+        ]
+      },
+      "fourth-year": {
+        "role": "tertiary",
+        "displayName": "Fourth Year",
+        "tonalRamp": [
+          "oklch(15.00% 0.0152 86.89)",
+          "oklch(26.43% 0.0252 86.89)",
+          "oklch(37.86% 0.0331 86.89)",
+          "oklch(49.29% 0.0375 86.89)",
+          "oklch(60.71% 0.0375 86.89)",
+          "oklch(72.14% 0.0331 86.89)",
+          "oklch(83.57% 0.0252 86.89)",
+          "oklch(95.00% 0.0152 86.89)"
+        ]
+      },
+      "ojt": {
+        "role": "tertiary",
+        "displayName": "OJT",
+        "tonalRamp": [
+          "oklch(15.00% 0.0586 31.47)",
+          "oklch(26.43% 0.0967 31.47)",
+          "oklch(37.86% 0.1273 31.47)",
+          "oklch(49.29% 0.1443 31.47)",
+          "oklch(60.71% 0.1443 31.47)",
+          "oklch(72.14% 0.1273 31.47)",
+          "oklch(83.57% 0.0967 31.47)",
+          "oklch(95.00% 0.0586 31.47)"
+        ]
+      },
+      "about": {
+        "role": "tertiary",
+        "displayName": "About",
+        "tonalRamp": [
+          "oklch(15.00% 0.0131 127.19)",
+          "oklch(26.43% 0.0217 127.19)",
+          "oklch(37.86% 0.0285 127.19)",
+          "oklch(49.29% 0.0323 127.19)",
+          "oklch(60.71% 0.0323 127.19)",
+          "oklch(72.14% 0.0285 127.19)",
+          "oklch(83.57% 0.0217 127.19)",
+          "oklch(95.00% 0.0131 127.19)"
+        ]
+      },
+      "terracotta-ink": {
+        "role": "secondary",
+        "displayName": "Terracotta Ink",
+        "tonalRamp": [
+          "oklch(15.00% 0.0555 35.00)",
+          "oklch(26.43% 0.0916 35.00)",
+          "oklch(37.86% 0.1206 35.00)",
+          "oklch(49.29% 0.1366 35.00)",
+          "oklch(60.71% 0.1366 35.00)",
+          "oklch(72.14% 0.1206 35.00)",
+          "oklch(83.57% 0.0916 35.00)",
+          "oklch(95.00% 0.0555 35.00)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Chapter Headline",
+        "purpose": "Primary chapter titles; current CSS requests weight 800."
+      },
+      "emphasis": {
+        "displayName": "Paper Serif Emphasis",
+        "purpose": "Selected italic words within archive and editorial headings."
+      },
+      "label": {
+        "displayName": "Archive Label",
+        "purpose": "Mobile paper labels and draft markers use an 11px floor; footer and disclosure text use 12?13px. Decorative monitor captions remain separate."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shared-glass",
+        "value": "0 16px 48px rgb(5 12 26 / 24%), inset 0 1px 0 rgb(255 255 255 / 17%)",
+        "purpose": "Structural scene control elevation."
+      },
+      {
+        "name": "welcome-glass",
+        "value": "0 24px 80px rgb(3 9 23 / 30%), inset 0 1px 0 rgb(255 255 255 / 25%)",
+        "purpose": "Welcome panel separation from the scene."
+      },
+      {
+        "name": "reader-glass",
+        "value": "0 20px 64px rgb(7 15 30 / 28%), inset 0 1px 0 rgb(255 255 255 / 80%)",
+        "purpose": "Dense reader surface; projected monitor reader removes the outer shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "scene-control-transition",
+        "value": ".2s ease",
+        "purpose": "Background, border, and shadow state changes."
+      },
+      {
+        "name": "folder-action-transition",
+        "value": ".18s",
+        "purpose": "Folder action hover transform and background."
+      },
+      {
+        "name": "folder-queue-ease",
+        "value": "power2.inOut",
+        "purpose": "GSAP navigation sequence; reduced-motion duration is zero."
+      },
+      {
+        "name": "glass-arrive",
+        "value": ".6s ease",
+        "purpose": "Welcome translateY entrance; reduced motion shortens CSS animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "navigation-tablet",
+        "value": "1200px"
+      },
+      {
+        "name": "compact-topbar",
+        "value": "1100px"
+      },
+      {
+        "name": "mobile-controls",
+        "value": "760px"
+      },
+      {
+        "name": "mobile-editorial",
+        "value": "680px"
+      },
+      {
+        "name": "narrow-paper",
+        "value": "380px"
+      },
+      {
+        "name": "narrow-brand",
+        "value": "360px"
+      },
+      {
+        "name": "short-height",
+        "value": "540px"
+      },
+      {
+        "name": "portrait-archive-container",
+        "value": "(max-aspect-ratio:1.05)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Folder Primary Action",
+      "kind": "button",
+      "refersTo": "folder-primary",
+      "description": "Solid action on the projected folder paper.",
+      "html": "<button class=\"ds-button ds-primary\">Open chapter</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #25314B;border-radius:50px;padding:8px 11px;font:700 9px/1 Manrope,sans-serif;min-height:36px;cursor:pointer;transition:transform .18s,background .18s}.ds-button:hover{transform:translateY(-2px)}.ds-button:focus-visible{outline:2px solid #B44E35;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}.ds-primary{background:#25314B;color:#FCF6E7}.ds-primary:hover{background:#394765}"
+    },
+    {
+      "name": "Folder Secondary Action",
+      "kind": "button",
+      "refersTo": "folder-secondary",
+      "description": "Outlined companion action on folder paper.",
+      "html": "<button class=\"ds-button ds-secondary\">Zoom out</button>",
+      "css": ".ds-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #25314B;border-radius:50px;padding:8px 11px;font:700 9px/1 Manrope,sans-serif;min-height:36px;cursor:pointer;transition:transform .18s,background .18s}.ds-button:hover{transform:translateY(-2px)}.ds-button:focus-visible{outline:2px solid #B44E35;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-button{transition:none}}.ds-secondary{background:transparent;color:#25314B}.ds-secondary:hover{background:#ede1c6}"
+    },
+    {
+      "name": "Paper Toolbar Action",
+      "kind": "button",
+      "refersTo": "archive-toolbar-action",
+      "description": "Restrained outline pill for paper navigation.",
+      "html": "<button class=\"ds-toolbar-action\">Home</button>",
+      "css": ".ds-toolbar-action{background:transparent;color:#1F2E5C;border:1px solid #1f2e5c35;border-radius:40px;padding:8px 16px;min-height:42px;font:700 11px Manrope,sans-serif;cursor:pointer}.ds-toolbar-action:hover{background:#1f2e5c08}.ds-toolbar-action:focus-visible{outline:2px solid #1F2E5C;outline-offset:5px}@media(max-width:680px){.ds-toolbar-action{font-size:11px;min-height:44px;padding:8px 12px}}"
+    },
+    {
+      "name": "Scene Navigation",
+      "kind": "nav",
+      "description": "Cool frosted navigation with current-destination treatment.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Example chapter navigation\"><button>Home</button><button aria-current=\"page\">1st Year</button><button>2nd Year</button></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;padding:10px;background:var(--glass-dark,linear-gradient(135deg,rgb(39 55 78 / 66%),rgb(15 26 45 / 76%)));border:1px solid var(--glass-edge,rgb(232 242 255 / 28%));border-radius:22px;backdrop-filter:blur(22px) saturate(135%)}.ds-nav button{font:700 13px Inter,system-ui,sans-serif;color:#d6e1f2;background:transparent;border:0;border-radius:12px;padding:10px 11px;cursor:pointer;transition:background .2s ease}.ds-nav button[aria-current]{background:rgb(139 176 243 / 24%);color:#fff;box-shadow:inset 0 0 0 1px rgb(199 220 255 / 29%),0 3px 12px rgb(6 17 37 / 12%)}.ds-nav button:hover{background:rgb(210 230 255 / 17%);color:#fff}.ds-nav button:focus-visible{outline:3px solid #91b1ff;outline-offset:3px}@media(prefers-reduced-motion:reduce){.ds-nav button{transition:none}}"
+    },
+    {
+      "name": "Technology Tag",
+      "kind": "chip",
+      "description": "Noninteractive outlined technology label from project cards.",
+      "html": "<span class=\"ds-tag\">React</span>",
+      "css": ".ds-tag{display:inline-block;color:#1F2E5C;border:1px solid #1f2e5c30;border-radius:20px;font:400 10px Manrope,sans-serif;padding:3px 10px;background:transparent}"
+    },
+    {
+      "name": "Draft Archive Entry",
+      "kind": "card",
+      "description": "An honest empty archive entry with chapter accent and draft marker.",
+      "html": "<div class=\"ds-empty\"><div class=\"ds-label\">AN OPEN SPACE IN THE ARCHIVE</div><p>Project descriptions and images will be added here.</p><span class=\"ds-draft\">DRAFT</span></div>",
+      "css": ".ds-empty{position:relative;color:#1F2E5C;background:#F6EDE1;border:1px solid #1f2e5c25;border-left:3px solid #DDA640;border-radius:8px;padding:30px 32px;min-height:148px;font-family:Manrope,sans-serif}.ds-label{font-size:11px;line-height:1.6;letter-spacing:2px;font-weight:800;opacity:1;margin-bottom:12px}.ds-empty p{font-size:17px;line-height:1.8;max-width:530px;margin:0 80px 0 0}.ds-draft{position:absolute;right:24px;top:30px;font-size:11px;letter-spacing:1px;border:1px solid #1f2e5c25;padding:3px 8px;border-radius:4px}"
+    },
+    {
+      "name": "Welcome Action",
+      "kind": "button",
+      "refersTo": "welcome-action",
+      "description": "Frosted entry action over the cinematic scene.",
+      "html": "<button class=\"ds-welcome\">Get Started</button>",
+      "css": ".ds-welcome{min-width:220px;min-height:53px;border-radius:16px;padding:15px 35px;font:750 14px Inter,system-ui,sans-serif;color:#f4f7fc;border:1px solid var(--glass-edge,rgb(232 242 255 / 28%));background:linear-gradient(135deg,rgb(238 246 255 / 30%),rgb(164 194 237 / 15%));box-shadow:var(--glass-shadow,0 16px 48px rgb(5 12 26 / 24%),inset 0 1px 0 rgb(255 255 255 / 17%));backdrop-filter:var(--glass-blur,blur(22px) saturate(135%));cursor:pointer;transition:background .2s ease,border-color .2s ease,box-shadow .2s ease}.ds-welcome:hover:not(:disabled){background:linear-gradient(135deg,rgb(153 184 226 / 44%),rgb(35 57 89 / 80%));border-color:rgb(238 247 255 / 54%);color:#fff}.ds-welcome:active{box-shadow:inset 0 2px 12px rgb(4 12 25 / 25%)}.ds-welcome:focus-visible{outline:3px solid #91b1ff;outline-offset:3px}.ds-welcome:disabled{opacity:.45;cursor:default}@media(prefers-reduced-motion:reduce){.ds-welcome{transition:none}}"
+    },
+    {
+      "name": "Chapter Draft Disclosure",
+      "kind": "custom",
+      "description": "Readiness disclosure beside unfinished chapter introductions.",
+      "html": "<p class=\"ds-chapter-draft\"><strong>Draft chapter</strong><span>Stories and project details are being reviewed. This chapter is not a final academic record.</span></p>",
+      "css": ".ds-chapter-draft{display:flex;flex-direction:column;gap:5px;max-width:590px;margin:22px 0 0;padding:14px 16px;border:1px solid #1f2e5c40;border-radius:8px;background:#FCF6E7;color:#1F2E5C;font:400 13px/1.6 Manrope,sans-serif}.ds-chapter-draft strong{font-size:13px;font-weight:800}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Student’s Memory Room",
+    "overview": "**Creative North Star: \"The Student’s Memory Room\"**\r\n\r\nMEMOIR treats the college journey as a physical archive: folders are picked up, paper opens into chapters, and the reader moves through a personal collection. The paper and its contents lead; the room provides the cinematic, immersive, nostalgic setting. The user describes the component philosophy as “Tactile archive, restrained controls.”\r\n\r\nCool frosted controls frame the scene. Terracotta holds the archive, Warm Paper holds the longer record, and strong ink anchors both. Depth is structural: shadows, glass, and projected paper explain where things sit and how navigation connects them. Avoid generic AI-generated layouts and excessive visual effects, as confirmed in PRODUCT.md.\r\n\r\n**Key Characteristics:**\r\n\r\n- Physical folders and paper connect the scene to readable chapters.\r\n- Warm archive materials coexist with cool, restrained scene controls.\r\n- Bold sans-serif headings contrast with personal serif and script accents.\r\n- Motion explains navigation and preserves a reliable reading path.\r\n\r\nThis is a record of the incumbent implementation, not a redesign or certification. Values come from the current cascade and components. Desktop (1440 × 900) and mobile (390 × 844) chapter rendering were inspected; the mobile welcome capture was taken during loading. The full entrance and every scene state were not visually audited in this pass.",
+    "keyCharacteristics": [
+      "Physical folders and paper connect the scene to readable chapters.",
+      "Warm archive materials coexist with cool, restrained scene controls.",
+      "Bold sans-serif headings contrast with personal serif and script accents.",
+      "Motion explains navigation and preserves a reliable reading path.",
+      "The welcome uses Get Started as its entry action. The author explicitly removed the Browse chapters shortcut; retain the cinematic entry and viewing controls elsewhere.",
+      "Draft chapters disclose their status beside the introduction. About presents confirmed course/school details and identifies the unfinished personal introduction. Contact uses full-width, ruled email and profile links from author-approved data; it does not inherit academic Projects/Reflection sections. A missing contact collection renders an explicit unavailable state.",
+      "WebGL interruption switches to the reading path and exposes Retry 3D. Retrying replaces the failed renderer and retains the current chapter route.",
+      "In portrait archives, six live 3D folders form two columns and three rows. The heading, crane rail, folders, and JOURNEY word occupy separate vertical regions. Compact physical-monitor views use a smaller heading and folder arrangement. Expanded mobile view uses the same mounted scene, with the room retained behind it."
+    ],
+    "rules": [
+      {
+        "name": "The Material Boundary Rule",
+        "body": "Preserve the distinction between scene glass, the terracotta archive, and warm chapter paper. Day/night changes the scene and control treatments; current archive and editorial CSS retain their warm surfaces in both themes. Do not document a separate dark paper palette that the app does not implement.",
+        "section": "colors"
+      },
+      {
+        "name": "The Role Separation Rule",
+        "body": "Keep the personal welcome, heavy archive display, readable chapter typography, and serif emphasis distinct. Preserve the MEMOIR wordmark and monogram rather than replacing them with ordinary heading text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Structural Depth Rule",
+        "body": "Use depth to explain layers and state. Preserve the existing plain-material fallbacks when backdrop filtering is unsupported or reduced transparency is requested. Do not add ornamental glows or floating cards to the paper reading surface.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do preserve the physical connection between folders, paper, and chapter navigation.",
+      "Do keep scene glass, the terracotta archive, and warm paper visually distinct.",
+      "Do retain the MEMOIR mark, welcome wording, typography roles, and folder identities.",
+      "Do preserve keyboard access, visible focus, reduced-motion behavior, and responsive reading controls.",
+      "Do verify the rendered cascade at desktop and mobile sizes before changing documented values."
+    ],
+    "donts": [
+      "Don't replace the archive with generic cards or add excessive visual effects.",
+      "Don't apply the cool night-scene palette to paper pages without an approved design change.",
+      "Don't invent achievements, experiences, dates, or academic content to fill the archive.",
+      "Don't silently reorder stylesheets or flatten distinct materials into a single token.",
+      "Don't change the design direction or core functionality without the author's confirmation."
+    ]
+  }
+}

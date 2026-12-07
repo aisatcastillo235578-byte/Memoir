@@ -1,4 +1,11 @@
 node_modules/
+.vercel/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/critique/
+.impeccable/review/
+.impeccable/live/
+.memoir-data/
 dist/
 .env*
 !.env.example
@@ -10,6 +17,7 @@ dist/
 *.p12
 *.crt
 *.sql
+!supabase/migrations/*.sql
 *.dump
 *.sqlite*
 *.db
@@ -33,3 +41,5 @@ graphify-out/.graphify_labels.pending.json
 graphify-out/.graphify_*
 
 graphify-out/
+supabase/.temp/
+.vercel

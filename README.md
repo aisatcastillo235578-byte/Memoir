@@ -1,10 +1,10 @@
 # MEMOIR
 
-An interactive college journey archive built with React 19, Three.js, GSAP, and Vite 6. The app keeps the “Welcome to My College Journey.” introduction, a scroll-controlled city-to-room entrance, a live monitor, six crane-operated folders, and editorial chapter pages.
+An interactive college journey archive built with React 19, Three.js, GSAP, and Vite 6. The app keeps the “Welcome to My College Journey.” introduction, a scroll-controlled city-to-room entrance, a live monitor, seven crane-operated folders, and editorial chapter pages.
 
 ## Local development
 
-Prerequisites: Node.js and npm compatible with Vite 6 (`^18 || ^20 || >=22` in the installed Vite package). This workspace was verified with Node 24.20.0. Browser checks also require an installed Chrome/Chromium executable.
+Prerequisites: **Node.js 24.13+** (built-in SQLite), npm, and Chrome/Chromium for browser checks. Verified with Node 24.20.0.
 
 ```sh
 npm ci
@@ -18,7 +18,7 @@ npm run build
 npm run preview
 ```
 
-The production output is `dist/`. Deploy that directory to a static host. Hash routes work without a server-side router. No backend, database, API keys, or environment variables are currently required.
+The production frontend is built into `dist/`. Run `npm start` for the complete Node application. Supabase becomes the content backend when its environment is configured; the existing SQLite backend remains available locally until migration is verified. Static-only hosting and `npm run preview` do not provide administrator APIs or uploads. Use the [Supabase/Vercel setup guide](docs/supabase.md) for cloud deployment, or [legacy local administrator setup](docs/admin.md) for the retained local backend.
 
 ## Architecture
 
@@ -48,6 +48,14 @@ The city, room, traffic, student, entrance glass, lighting, monitor projection, 
 | Location | Responsibility |
 | --- | --- |
 | `src/main.jsx` | Mount the application; no page or scene logic |
+| `src/admin/` | Private login, content editor, rich-text controls, preview, and account settings |
+| `server/` | Same-origin Supabase authentication/content/storage adapter, retained SQLite backend, and local production server |
+| `api/` | Vercel Node function entry point for the same protected API |
+| `supabase/migrations/` | Versioned PostgreSQL schema, RLS, private Storage policies and administrator authorization |
+| `scripts/migration/` | Private backups, verified legacy import, and live Supabase checks |
+| `.memoir-data/` | Ignored private database and uploaded images; never static assets |
+| `docs/admin.md` | Initial account, publishing, deployment, backup, and recovery instructions |
+| `tests/server/` | Temporary-database administrator API and security checks |
 | `src/App.jsx` | Application state, experience lifecycle, and composition |
 | `src/pages/` | Welcome, interactive Home archive, and shared chapter destination page |
 | `src/layouts/` | Global navigation/header layout |
@@ -56,7 +64,7 @@ The city, room, traffic, student, entrance glass, lighting, monitor projection, 
 | `src/components/navigation/` | Journey progress display |
 | `src/components/reader/` | Physical monitor toolbar |
 | `src/components/ui/` | Shared interface primitives such as icons |
-| `src/hooks/` | React lifecycle hooks; currently browser history synchronization |
+| `src/hooks/` | Browser history synchronization and published-content subscriptions |
 | `src/navigation/` | Folder/page transition queue and navigation sequencing |
 | `src/three/` | Imperative Three.js scenes, lighting, animation, and monitor/entrance controllers |
 | `src/data/` | Editable chapter copy, projects, folder palette, poses, and route associations |
@@ -75,7 +83,7 @@ The city, room, traffic, student, entrance glass, lighting, monitor projection, 
 | `artifacts/` | Ignored screenshots, diagnostics, and local refactor evidence |
 | `dist/`, `node_modules/` | Generated build output and installed dependencies; ignored by Git |
 
-There is no server or service layer to separate yet. Empty `server/`, `services/`, texture, animation, image, font, or Blender directories were deliberately not added. Introduce a folder when the first real file needs it, rather than creating placeholder layers.
+`server/` owns authentication, SQLite persistence, validation, uploads, and production serving. `src/admin/` is the lazy-loaded private editor; `src/hooks/usePublishedChapter.js` connects published snapshots to existing public pages. See [the admin guide](docs/admin.md).
 
 ### Assets and fonts
 
@@ -89,7 +97,7 @@ There is no server or service layer to separate yet. Empty `server/`, `services/
 
 Existing hash routes are unchanged: `#/home`, `#/year-1`, `#/year-2`, `#/year-3`, `#/year-4`, `#/ojt`, `#/about`, `#/contact`, and the retained `#/reflection` route. The empty hash also starts at Home. Browser Back/Forward is handled by `hooks/useHashNavigation.js`; commits still flow through the folder transition queue.
 
-All year destinations share `pages/ChapterPage.jsx`; separate copies of FirstYear/SecondYear/etc. are unnecessary. Edit actual experiences in `src/data/chapters.js`, and folder preview text, colors, and poses in `src/data/folders.js`. Existing draft text was preserved; no academic achievements or project records were invented.
+All year destinations share `pages/ChapterPage.jsx`; separate copies of FirstYear/SecondYear/etc. are unnecessary. Edit actual experiences in `src/data/chapters.js`, and folder preview text, colors, and poses in `src/data/folders.js`. Draft authoring prompts are excluded from public rendering. Use the administrator interface for persistent publishing; no academic achievements or project records are invented.
 
 A project record can contain:
 
@@ -110,7 +118,7 @@ The Day/Night preference retains its existing `btc-theme` local-storage key. Red
 
 ## Environment and private configuration
 
-`.env.example` documents that there are currently no required frontend variables. `.env*` files remain ignored, with an exception for that safe example. Automatic custom frontend environment exposure is disabled with Vite's `envPrefix: []`. If an explicit public mapping is introduced later, remember that conventional `VITE_*` values are public. Server credentials, signing keys, and server-only code must stay outside `src/`, `public/`, and the Vite bundle if a backend is introduced later.
+`.env.example` documents server-only origin, listener, and storage settings. Keep secrets outside `src/`, `public/`, browser storage, and the Vite bundle. Automatic frontend environment exposure remains disabled with `envPrefix: []`. See [the admin guide](docs/admin.md) for explicit environment loading.
 
 Browser tests read optional shell environment variables; Node does not automatically load `.env` for these scripts:
 
@@ -124,9 +132,11 @@ npm test
 CHROME_PATH=/path/to/chrome SMOKE_DPR=0.5 npm test
 ```
 
-`CHROME_PATH` defaults to the existing Windows Chrome location. `SMOKE_DPR` defaults to `1`; it changes smoke-test raster resolution, not the CSS viewport or app behavior.
+Local tests find standard Windows/Linux Chrome locations; `CHROME_PATH` overrides that choice. CI installs the headless Chromium revision matching the lockfile's Playwright version. To use it locally, run `node node_modules/playwright-core/cli.js install chromium --only-shell`, then set `E2E_MANAGED_BROWSER=1` (and unset `CHROME_PATH`). Set `PLAYWRIGHT_BROWSERS_PATH` during both installation and testing if using a custom cache.
 
-`TEST_BASE_URL` optionally points all seven existing browser suites at a separate local dev server. For example, run `npm run dev -- --port 5175`, then set `$env:TEST_BASE_URL='http://127.0.0.1:5175'` in the test terminal. The default remains port 5173. `test:security` starts its own production preview on port 4317 after a build; it also finds standard Linux Chrome/Chromium paths when `CHROME_PATH` is unset.
+`E2E_DPR=0.5` sets the actual browser render scale across every browser suite, including production security checks. CSS viewport sizes and layout assertions stay unchanged. `SMOKE_DPR` remains supported as a fallback alias; otherwise every suite defaults to `0.5` for software-rendering reliability. The transition/entrance checks use real context scaling rather than overriding `window.devicePixelRatio`.
+
+`TEST_BASE_URL` optionally points the application browser suites at a separate local dev server. For example, run `npm run dev -- --port 5175`, then set `$env:TEST_BASE_URL='http://127.0.0.1:5175'` in the test terminal. The default remains port 5173. `test:security` starts its own production preview on port 4317 after a build; it also finds standard Linux Chrome/Chromium paths when `CHROME_PATH` is unset.
 
 ## Security and publishing
 
@@ -152,12 +162,12 @@ npm run test:unit     # no browser or dev server needed
 npm test             # original end-to-end smoke flow
 npm run test:archive  # folder geometry, pickup, zoom, page morph, queue, mobile/fallback
 npm run test:camera   # camera interruption/reduced motion and rendered entrance
-npm run test:e2e     # all seven browser suites, sequentially
+npm run test:e2e     # capture regression + seven application suites, sequentially
 npm run test:all     # unit checks, then all browser suites
 npm run build
 ```
 
-Browser suites require `npm run dev` in another terminal and can take several minutes on software-rendered WebGL. Screenshots and failure diagnostics go to ignored `artifacts/` subfolders. The structure unit check verifies local imports, Vite fixture URLs, model paths, the HTML entry, and the public/private configuration boundary.
+Browser suites require `npm run dev` in another terminal and can take several minutes on software-rendered WebGL. Screenshots and failure diagnostics go to ignored `artifacts/` subfolders. Shared helpers in `tests/helpers/browser.mjs` wait for fonts and painted frames, keep native JavaScript RAF active during capture. Production renderers skip fully invisible WebGL surfaces while retaining animation/theme updates and redraw on reveal. Capture still has its 30-second limit. Endpoint checks replace layout settling sleeps; deliberate gesture/idle/stale-callback observation windows remain. CI retains artifacts on failure. See [the CI investigation](docs/ci-e2e.md) for evidence, limitations, and verification results. The structure unit check verifies local imports, Vite fixture URLs, model paths, the HTML entry, and the public/private configuration boundary.
 
 For a change: update the appropriate data/component/controller, run the relevant focused check, run smoke for shared interaction changes, then build. Keep dependencies recorded in `package-lock.json`; a fresh clone should use `npm ci`. JavaScript modules/utilities/styles use kebab-case filenames; React components/pages/layouts use PascalCase, and hooks use `useName.js`. Imports name their actual files explicitly so case-sensitive hosts work too.
 
@@ -243,3 +253,14 @@ Structural changes: `FolderHero` became `HomePage`; `content.js` became `data/ch
 ## Project graph
 
 Read `AGENTS.md` before architecture work. Query the existing graph with a token budget before loading many files. After source changes, refresh it using the interpreter recorded locally in `graphify-out/.graphify_python`; that machine-specific file is ignored by Git, so resolve a local Graphify installation on another machine. The graph is static evidence, not proof of runtime behavior; read CSS directly and inspect GLB assets with the relevant tools when necessary.
+## Supabase / Vercel migration
+
+Release evidence, private backup handling, rollback and the remaining Vercel
+Preview setup are documented in [release verification](docs/release.md).
+
+For the secure Contact form, Resend notifications, and private Messages inbox, see
+[Contact setup and verification](docs/contact.md). The new contact migration must
+be reviewed and applied before the form becomes available; Resend credentials
+remain server-only.
+
+The existing app now supports a Supabase backend without replacing its Vite/Three.js frontend. The legacy local backend remains available until migration is verified. Start with [the step-by-step Supabase and Vercel guide](docs/supabase.md) for creating the free project, disabling registration, authorizing one administrator, backing up/importing existing data, environment configuration and verification. No cloud project is connected by default.

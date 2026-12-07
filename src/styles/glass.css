@@ -1,4 +1,9 @@
 /* Frosted overlays share one material; the 3D world remains the backdrop. */
+.world>canvas[data-ready="false"]{opacity:0}
+.world>canvas[data-ready="true"]{opacity:1;transition:opacity .45s ease-out}
+.figma-welcome[data-fonts="failed"] .figma-welcome-title span,
+.figma-welcome[data-fonts="failed"] .figma-welcome-title em{font-family:Georgia,serif}
+@media(prefers-reduced-motion:reduce){.world>canvas[data-ready="true"]{transition:none}}
 :root {
   --glass-dark: linear-gradient(135deg, rgb(39 55 78 / 66%), rgb(15 26 45 / 76%));
   --glass-light: linear-gradient(135deg, rgb(255 255 255 / 90%), rgb(226 235 245 / 88%));
@@ -137,3 +142,5 @@
   .get-started, .primary.scroll-prompt, .monitor-open,
   .nav button, .chapter-rail button, .icon-button, .outline-button { transition: none; }
 }
+.flight-overlay .journey-admin-link{pointer-events:auto;text-decoration:none;width:fit-content}
+.flight-overlay .journey-admin-link:focus-visible{outline:3px solid #91b1ff;outline-offset:5px;border-radius:2px}

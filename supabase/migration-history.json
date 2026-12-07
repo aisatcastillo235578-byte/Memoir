@@ -1,0 +1,33 @@
+{
+  "projectRef": "vwmbdsbkeepchgcqlyud",
+  "evidence": "Hosted migration ledger independently verified via Supabase MCP on 2026-12-06; original owner reconciliation provenance retained in previousFile entries.",
+  "note": "The three existing migrations were not replayed. Only release_permissions was newly applied after its local PostgreSQL test and private content backup.",
+  "migrations": [
+    {
+      "version": "20261205133323",
+      "name": "archive",
+      "file": "20261205133323_archive.sql",
+      "previousFile": "202612050001_archive.sql",
+      "sha256": "8439c3f4976931ad603507e8e351f25746a86bd83be5ed0ddf6f6a5a42e39ec3"
+    },
+    {
+      "version": "20261205133335",
+      "name": "function_permissions",
+      "file": "20261205133335_function_permissions.sql",
+      "previousFile": "202612050002_function_permissions.sql",
+      "sha256": "90fae8f87e7ad928818103596dfff2d763f135fc2b0f236514f508ec20f8b9e6"
+    },
+    {
+      "version": "20261205164106",
+      "name": "contact_messages",
+      "file": "20261205164106_contact_messages.sql",
+      "sha256": "75c1e7dd44f091deb3415f598a87ab537e6918880aa57de43454afd1ae45fd49"
+    },
+    {
+      "version": "20261206065359",
+      "name": "release_permissions",
+      "file": "20261206065359_release_permissions.sql",
+      "sha256": "c033f031bfe0b0b586700fee98718413ebe59d2a9b45e430b2765d94565473d9"
+    }
+  ]
+}

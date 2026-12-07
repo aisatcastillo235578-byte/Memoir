@@ -1,0 +1,63 @@
+{
+  "buildPath": "comp",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "inter",
+        "createdAt": "2026-12-03T14:25:11.940Z",
+        "reason": "DESIGN.md Typography explicitly records Inter as the incumbent root fallback; the author requests preserving intentional typography."
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-03T14:58:05.360Z",
+        "reason": "Agent: DESIGN.md records Inter as the incumbent root fallback; preserving it does not replace MEMOIR editorial typography."
+      },
+      {
+        "rule": "overused-font",
+        "value": "instrument serif",
+        "createdAt": "2026-12-03T14:58:06.192Z",
+        "reason": "Agent: DESIGN.md explicitly preserves Instrument Serif as the authored italic emphasis face; the polish brief preserves intentional typography."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/archive-pages.css"
+        ],
+        "createdAt": "2026-12-03T14:58:07.073Z",
+        "reason": "Agent: the existing archive-empty chapter marker is documented in DESIGN.md and was intentionally retained during the authorized archive refinement."
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "artifacts/memoir-figma-template/preview.html"
+        ],
+        "createdAt": "2026-12-04T05:40:05.069Z",
+        "reason": "Agent verified Chromium computed styles: body 16px, h2 24px, h1 32px. Static detector incorrectly treats inherited body font shorthand as heading sizes."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/styles/memoir-design.css"
+        ],
+        "createdAt": "2026-12-04T06:39:53.218Z",
+        "reason": "Agent: the user requested faithful implementation of the original MEMOIR Figma design; Contact frame 30:772 contains the sage side accent at node 30:858 beside the archive signoff. Preserve this intentional reference detail."
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "artifacts/png-baseline/src__styles__memoir-design.css"
+        ],
+        "createdAt": "2026-12-04T07:59:34.610Z",
+        "reason": "Source reference exception: archived PNG baseline intentionally records the supplied MEMOIR design; the user explicitly requires preserving the public reference layout."
+      }
+    ]
+  }
+}
