@@ -52,7 +52,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
-    "playwright-core": "^1.65.1",
+    "playwright-core": "^1.65.2",
     "vite": "^6.4.6"
   },
   "private": true,
